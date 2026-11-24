@@ -1,0 +1,25 @@
+[project]
+name = "chart-skills"
+version = "0.1.0"
+description = "build-my-chart and grill-my-chart agent skills for Altair"
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "altair==6.3.0",
+    "pandas==2.2.3",
+    "pyarrow==26.0.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.uv]
+package = false
+default-groups = ["dev"]
+
+[dependency-groups]
+dev = [
+    "skills-ref>=0.1.1",
+    "pytest==8.3.4",
+]
