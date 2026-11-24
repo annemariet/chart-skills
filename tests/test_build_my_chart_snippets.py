@@ -30,11 +30,12 @@ DEPRECATED_ALTair_PATTERNS = (
 def _synthetic_df() -> pd.DataFrame:
     return pd.DataFrame(
         {
-            "category": ["east", "east", "west", "west", "east", "west"],
-            "group": ["a", "a", "a", "b", "b", "b"],
-            "level": ["low", "mid", "low", "high", "mid", "low"],
-            "value": [12.0, 18.0, 9.0, 22.0, 15.0, 11.0],
-            "n": [3, 5, 2, 4, 6, 1],
+            "year": [2022, 2022, 2023, 2023, 2023, 2024, 2024, 2024, 2023],
+            "category": ["east", "east", "west", "east", "west", "east", "west", "west", "east"],
+            "group": ["a", "a", "a", "a", "b", "a", "b", "b", "b"],
+            "level": ["low", "mid", "low", "mid", "mid", "high", "low", "high", "low"],
+            "value": [12.0, 18.0, 9.0, 14.0, 9.0, 20.0, 11.0, 15.0, 6.0],
+            "n": [3, 5, 2, 3, 2, 6, 1, 2, 1],
         }
     )
 

@@ -7,7 +7,7 @@ Agent skills for Altair chart **building** and **critique**:
 | **build-my-chart** | Step-by-step Altair 6.3 walk-through with teaching mode |
 | **grill-my-chart** | Socratic critique — one question at a time, no spoilers |
 
-Provenance: skill text copied from [`annemariet/compute-altair-talk@a485590`](https://github.com/annemariet/compute-altair-talk/commit/a485590461df8546983d06793b2c45a86b75dcc8).
+Provenance: skill text copied from [`annemariet/compute-altair-talk@9e37f60`](https://github.com/annemariet/compute-altair-talk/commit/9e37f60dbcc022a9cf93789e2d48b253c509c572).
 
 ## Requirements
 

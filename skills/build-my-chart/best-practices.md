@@ -52,3 +52,5 @@ Pushback when the user goes against the rule: **Classic** or **Well supported** 
 **Working rules (not best practices):** candidate-column table; cleaning is a question first; verify interaction claims by rendering; hand-off after grilling (`grill-my-chart` SKILL.md); worked measure example; save notebook before claiming a step done. See `SKILL.md` Rules and data preparation.
 
 **Teaching concepts (not chart best practices):** layered grammar (Wilkinson; Wickham 2010) and Vega-Lite/Altair as implementation (Satyanarayan et al. 2017) — see `SKILL.md` Grammar of Graphics and `sources.md` rows 33–34.
+
+The filtered-population Altair demo for the **11. Wiring** rows above (recompute, scales across filter states, small *n*, minimum *n* for refitting) is in [`SKILL.md`](SKILL.md) step **11. Wiring the views**, in the *Filtered population* chart snippet.

@@ -1,6 +1,6 @@
 # Agent skills (canonical source)
 
-Provenance: copied verbatim from [`annemariet/compute-altair-talk`](https://github.com/annemariet/compute-altair-talk) at [`a485590`](https://github.com/annemariet/compute-altair-talk/commit/a485590461df8546983d06793b2c45a86b75dcc8).
+Provenance: copied verbatim from [`annemariet/compute-altair-talk`](https://github.com/annemariet/compute-altair-talk) at [`9e37f60`](https://github.com/annemariet/compute-altair-talk/commit/9e37f60dbcc022a9cf93789e2d48b253c509c572).
 
 | Skill | Role |
 | --- | --- |

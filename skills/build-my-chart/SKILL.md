@@ -598,6 +598,86 @@ choice = alt.param(
 dropdown = alt.Chart(df).mark_bar().encode(x="value:Q", y="category:N").add_params(
     choice
 ).transform_filter(alt.datum.group == choice)
+
+# Filtered population (11. Wiring rows in best-practices.md): overview holds the brush; detail filters on it only.
+MIN_SUBSET_N = 4
+MIN_UNIT_N = 2
+
+year_brush = alt.selection_interval(encodings=["x"], name="year_brush", empty=True)
+cat_click = alt.selection_point(fields=["category"], name="cat_click", empty=True)
+
+tier_expr = (
+    f"datum.N < {MIN_SUBSET_N} ? "
+    "(datum.share < 0.2 ? 't1' : datum.share < 0.4 ? 't2' : datum.share < 0.6 ? 't3' : "
+    "datum.share < 0.8 ? 't4' : 't5') : "
+    "(datum.share_norm < 0.2 ? 't1' : datum.share_norm < 0.4 ? 't2' : "
+    "datum.share_norm < 0.6 ? 't3' : datum.share_norm < 0.8 ? 't4' : 't5')"
+)
+
+year_overview = (
+    alt.Chart(df)
+    .transform_filter(cat_click)
+    .mark_bar(color="lightgray")
+    .encode(x=alt.X("year:O", title="Year"), y=alt.Y("count():Q", title="Records"))
+    .add_params(year_brush)
+)
+
+share_by_category = (
+    alt.Chart(df)
+    .transform_filter(year_brush)
+    .transform_aggregate(w="sum(value)", unit_count="count()", groupby=["category"])
+    .transform_joinaggregate(W="sum(w)", N="sum(unit_count)")
+    .transform_calculate(share="datum.w / datum.W")
+    .transform_joinaggregate(min_share="min(share)", max_share="max(share)")
+    .transform_calculate(
+        share_norm=(
+            "datum.max_share == datum.min_share ? 0.5 : "
+            "(datum.share - datum.min_share) / (datum.max_share - datum.min_share)"
+        )
+    )
+    .transform_calculate(colour_tier=tier_expr)
+)
+
+subset_banner = (
+    alt.Chart(df)
+    .transform_filter(year_brush)
+    .transform_aggregate(records="count()")
+    .transform_calculate(
+        N="datum.records",
+        subset_label=(
+            f"'subset n = ' + datum.N + ' (min {MIN_SUBSET_N}); units faded below n = {MIN_UNIT_N}'"
+        ),
+        domain_note=(
+            f"datum.N < {MIN_SUBSET_N} ? "
+            "'Global colour breaks (subset below minimum)' : "
+            "'Colours rescale within selection'"
+        ),
+        banner="datum.subset_label + '; ' + datum.domain_note",
+    )
+    .mark_text(align="left", baseline="top", fontSize=11, dx=8, dy=4)
+    .encode(text="banner:N")
+    .properties(height=44)
+)
+
+population_bars = share_by_category.mark_bar().encode(
+    x=alt.X("category:N", title="Unit"),
+    y=alt.Y("share:Q", title="Share within selection"),
+    color=alt.Color(
+        "colour_tier:O",
+        scale=alt.Scale(domain=["t1", "t2", "t3", "t4", "t5"], scheme="blues"),
+    ),
+    opacity=alt.condition(f"datum.unit_count < {MIN_UNIT_N}", alt.value(0.3), alt.value(1)),
+)
+
+population_labels = share_by_category.mark_text(dy=-8, fontSize=10).encode(
+    x="category:N",
+    y="share:Q",
+    text=alt.Text("unit_count:Q", format="d"),
+)
+
+population_plot = alt.layer(population_bars, population_labels).add_params(cat_click)
+filtered_population = subset_banner & population_plot
+linked_filtered_population = year_overview & filtered_population
 ```
 
 **12. Text**
