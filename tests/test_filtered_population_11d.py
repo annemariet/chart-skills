@@ -149,6 +149,13 @@ def test_11d_spec_pins_thresholds_and_opacity() -> None:
     assert f"datum.N < {MIN_SUBSET_N}" in blob
 
 
+def test_11d_share_encoded_on_positional_axis() -> None:
+    spec = build_filtered_pop_chart().to_dict()
+    detail_layer = spec["vconcat"][1]["vconcat"][1]["layer"][0]
+    y_field = detail_layer["encoding"]["y"]["field"]
+    assert y_field == "share", "subset share must be on a positional axis (y), not colour alone"
+
+
 def _colour_tiers_if_always_rescaled(df: pd.DataFrame) -> list[str]:
     by_cat = df.groupby("category", as_index=False)["value"].sum()
     total_w = by_cat["value"].sum()

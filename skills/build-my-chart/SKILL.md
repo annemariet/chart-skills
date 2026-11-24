@@ -598,7 +598,16 @@ choice = alt.param(
 dropdown = alt.Chart(df).mark_bar().encode(x="value:Q", y="category:N").add_params(
     choice
 ).transform_filter(alt.datum.group == choice)
+```
 
+**Filtered population** — Altair demo for the **11. Wiring** rows *recompute*, *scales across filter states*, *small n*, *class breaks*, and *minimum n for refitting* in [`best-practices.md`](best-practices.md):
+
+- **Share on position:** bar length is `share` within the brushed selection; colour tiers are secondary (*scales across filter states*).
+- **Subset minimum and tiers:** no colour refit and global \[0, 1\] tier breaks below `MIN_SUBSET_N`; min–max rescale within the selection at or above; banner states which mode (*minimum n for refitting* — author design).
+- **Unit minimum:** units with `unit_count` below `MIN_UNIT_N` render at reduced opacity (0.3) (*small n*).
+- **Labels:** live subset *n* and both thresholds appear in the banner text (thresholds as minimums).
+
+```python chart
 # Filtered population (11. Wiring rows in best-practices.md): overview holds the brush; detail filters on it only.
 MIN_SUBSET_N = 4
 MIN_UNIT_N = 2
