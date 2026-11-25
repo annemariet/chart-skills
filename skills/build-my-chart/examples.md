@@ -158,4 +158,4 @@ If the user later adds a one-feature GeoJSON as `shapes`, step 11 uses the proje
 
 **Teaching on:** walk the final spec by grammar component (Fixed step order table), add a last chart cell with the final chart, recap decisions, optionally suggest chart-critique.
 
-**Teaching off:** the last cell already shows the final chart; edit its first line to `# Final chart` in place, re-run it (PNG and width check included), recap decisions, offer spec walk-through.
+**Teaching off:** the last cell already shows the final chart; edit its first line to `# Final chart` in place, re-run the building-block cells you changed and then the last cell (PNG and width check included), recap decisions, offer spec walk-through.

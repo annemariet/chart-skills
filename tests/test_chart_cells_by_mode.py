@@ -319,11 +319,34 @@ def test_selection_on_a_composition_warns_so_the_rule_is_needed() -> None:
         (points | bars).add_params(brush).to_dict()
 
 
+def _selection_calls(text: str) -> list[str]:
+    """Argument text of every alt.selection_point/interval call, including calls split over lines."""
+    calls = []
+    for match in re.finditer(r"alt\.selection_(?:point|interval)\(", text):
+        depth, end = 1, match.end()
+        while depth:
+            depth += {"(": 1, ")": -1}.get(text[end], 0)
+            end += 1
+        calls.append(text[match.end() : end - 1])
+    return calls
+
+
+def test_selection_calls_are_found_across_lines() -> None:
+    text = 'a = alt.selection_point(\n    fields=["k"],\n    name="a",\n)\nb = alt.selection_interval(encodings=["x"])\n'
+    assert _selection_calls(text) == ['\n    fields=["k"],\n    name="a",\n', 'encodings=["x"]']
+
+
 def test_every_selection_in_the_skill_has_an_explicit_name_and_the_rule_forbids_silencing() -> None:
     skill = _text("SKILL.md")
-    for name in FILES:
-        for call in re.findall(r"alt\.selection_(?:point|interval)\((.*?)\)\n", _text(name)):
-            assert "name=" in call, (name, call)
+    calls = [
+        (name, call)
+        for name in FILES
+        for block in re.findall(r"```python[^\n]*\n(.*?)```", _text(name), re.DOTALL)
+        for call in _selection_calls(block)
+    ]
+    assert calls
+    for name, call in calls:
+        assert "name=" in call, (name, call)
     rule = next(line for line in skill.splitlines() if line.startswith("- **One selection, one owner.**"))
     assert "explicit distinct `name=`" in rule and "only to the one subchart that owns it" in rule
     assert "never on every layer or concat member" in rule and "never silence that warning" in rule

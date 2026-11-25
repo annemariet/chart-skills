@@ -96,7 +96,7 @@ After step 1b, ask once:
 
 **Teaching off:** same questions, decisions, and best practices; card says `Code: notebook, Step <n>/14` instead of a snippet; short notebook markdown (no Altair feature / How it works / Try); named code parts (`base`, `bars`, `pick`, `map_m`, …) in **building-block cells** that never display or save, and **one last cell**, always the last cell of the notebook, that renders the current chart(s) and saves the PNG. After each decision, edit the cells it touches in place and re-run them, then the last cell, so the notebook shows the chart as it stands at that step, once; the last cell's first line is a comment naming the step, e.g. `# Step 6/14: colour`, so a half-built chart does not read as a bug. Step 14 checks each state from the last cell, by saving PNGs; never in a new chart cell.
 
-**Mid-switch:** off → on: add the full template and a new chart cell from the next step; leave the old chart cell where it is; offer to backfill earlier steps. on → off: chart cells written before the switch stay as they are, as the record of what was done; from then on, building-block cells hold the chart code and one last cell at the bottom renders it. From the switch on, only that last cell displays or saves a chart.
+**Mid-switch:** off → on: add the full template and a new chart cell from the next step; leave the building-block cells and the last cell where they are; offer to backfill earlier steps. on → off: chart cells written before the switch stay as they are, as the record of what was done; from then on, building-block cells hold the chart code and one last cell at the bottom renders it. From the switch on, only that last cell displays or saves a chart.
 
 ## Grammar of Graphics (teaching mode on)
 
