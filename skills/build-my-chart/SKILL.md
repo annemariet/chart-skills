@@ -1,6 +1,6 @@
 ---
 name: build-my-chart
-description: Build a chart, or a set of linked charts, step by step with Altair 6.3 on any dataset. Teaching mode explains grammar, best practices, and Altair as the chart grows; asks the user to decide data and design choices after a recommendation. Use when someone wants to be walked through building a chart rather than handed one.
+description: Use when someone wants to build or explore charts with Altair (Python) from their data, step by step, or to be walked through making them. Works for one chart or a set of linked views (map, bars, lines) from a loaded dataframe, a file, a URL, or a notebook that already loads data. Teaching mode recommends each data and design choice, lets the user decide, and explains the grammar of graphics, best practices, and Altair 6.3 as the chart grows. Not for judging a finished chart.
 compatibility: Python with Altair 6.3 (checks the installed version and offers to update). Works in any agent that reads SKILL.md files.
 ---
 
