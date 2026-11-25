@@ -135,8 +135,10 @@ def test_skill_snippet_executes(
     kind: Literal["setup", "chart"] | None,
     snippet: str,
     tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     assert kind is not None, f"{source_file}:{index} missing `setup` or `chart` fence tag"
+    monkeypatch.chdir(tmp_path)  # snippets that save a PNG write under tmp_path, not the repo
     df = _synthetic_df()
     csv_path = tmp_path / "snippet.csv"
     df.to_csv(csv_path, index=False)

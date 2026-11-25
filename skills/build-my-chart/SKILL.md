@@ -35,16 +35,16 @@ Not for judging a finished chart. If a chart-critique skill is installed, sugges
 - **Do not re-ask settled choices.** If the user’s opening message already fixed explore vs communicate, audience, comparison, or teaching on/off, record it in Step 1 and do **not** ask again at 1c or later. Step 1 questions 2–4 and Step 14 still use **recommend, then ask** when not already answered.
 - **First render keeps approved layers.** On the first chart render (the first step that gives a mark something to draw, usually step 5 or 6), include every encoding the user already chose (bar labels, reference lines, tooltips, …). Do not defer them to a later step without saying so on the card.
 - **Adapt questions to the intent** from step 1: a chart to explore asks different questions than a chart to communicate one point.
-- **Smallest code.** Each step's notebook cells add only this step's change, with the user's field names. Teaching off, the chart code lives in the one chart cell (see [Chart cells](#chart-cells-by-teaching-mode)): change only what this step decided there.
+- **Smallest code.** Each step's notebook cells add only this step's change, with the user's field names. Teaching off, the whole chart lives in the one chart cell (see [Chart cells](#chart-cells-by-teaching-mode)): edit only the lines this step decided there.
 - **No invented facts.** Numbers, units, and field meanings come from the data or the user.
 - **Cleaning is a question first.** Any rule that changes which rows count or where they go (fold, drop, split, dedupe) is a question first, with the number of rows it affects and your recommendation. Do not write cleaning code for a rule the user has not answered.
 - **Verify interactions.** Do not say what a click, hover, or control does, or cannot do, until you have tried it: render that state with the param set, or click in a browser. Otherwise write **untested**. Check each state against earlier decisions (e.g. tooltip fields). If empty-map click clears a selection, verify it or note **untested** in the subtitle; if it does not, say **double-click to clear** (or equivalent) in the subtitle. Keep reference/rule lines from crossing category labels where it would hide them. **Layered sorted categories:** when layering marks that share a categorical axis (bars + text labels, highlight layers), use the **same** explicit `sort=` list on every layer—e.g. `order = df_chart["category"].tolist()` and `alt.Y("category:N", sort=order)` on a shared base—never `sort="-x"` on one layer and a different sort on another (avoids Vega-Lite unioned-domain sort warnings). **Opacity:** set conditional opacity on **one** layer only, not on both parent and child layers (otherwise dimmed states multiply, e.g. `0.25²`).
 - **Notebook from step 1** (notebook contexts, see above). Create the walk-through notebook on disk when step 1 intent is complete (before 1b). Append every decision there before you say that step is done—do not “record in chat” only.
 - **Save the notebook.** Save to disk before saying a step is done.
 - **Run the notebook.** After adding a step’s cells, **execute them in the notebook kernel** with working directory = the notebook’s folder (same as JupyterLab default). Numbers you tell the user must come from that run, not from a separate shell one-liner. Do not call a step done until the new cells run without error. Prefer self-contained cells (pandas/polars + Altair + paths the user chose); avoid `import` from repo `scripts/` unless the setup cell ran and the user opted in.
-- **Show the chart at every step** (notebook contexts). From the first step that gives a mark something to draw, the notebook shows the chart as it stands after each step that changes it, in both teaching modes; see [Chart cells](#chart-cells-by-teaching-mode). Teaching on: a **new** chart cell per step. Teaching off: **one** chart cell at the bottom, edited in place and re-run.
-- **Interactive in the notebook, PNG to check.** Keep the renderer already active; do not call `alt.renderers.enable`. The environment's renderer keeps every chart in the notebook interactive (enabling another one, even `"default"`, can load Vega from a CDN and leave charts blank offline). To check a chart yourself, save a PNG with `chart.save(...)` (vl-convert) to a folder next to the notebook, look at it with the [PNG checks](#png-checks), then go on. The PNG is for you; the notebook shows the interactive chart.
-- **Count lines before run.** Before save or execute, count **non-blank** lines in each new code cell; if **>40**, split it before run. Profiling uses **one column per cell** (no `UNION ALL` across tag fields). Put **`display(...)` / `concat` / print** in its own cell when the compute cell would cross 40 lines.
+- **Show the chart at every step** (notebook contexts). From the first step that gives a mark something to draw, the notebook shows the chart as it stands after each step that changes it, in both teaching modes; see [Chart cells](#chart-cells-by-teaching-mode). Teaching on: a **new** chart cell per step. Teaching off: **exactly one** chart cell, always the last cell of the notebook, holding the whole chart definition, its display and its PNG save; edit it in place and re-run it. Every chart must fit the [width budget](#width-budget).
+- **Interactive in the notebook, PNG to check.** Keep the renderer already active; do not call `alt.renderers.enable`. The environment's renderer keeps every chart in the notebook interactive (enabling another one, even `"default"`, can load Vega from a CDN and leave charts blank offline). To check a chart yourself, save a PNG with `chart.save(...)` (vl-convert) **from the chart cell itself** (never from a separate cell) to a folder next to the notebook, look at it with the [PNG checks](#png-checks), then go on. The PNG is for you; the notebook shows the interactive chart.
+- **Count lines before run.** Before save or execute, count **non-blank** lines in each new code cell; if **>40**, split it before run (except the teaching-off chart cell: never split the chart). Profiling uses **one column per cell** (no `UNION ALL` across tag fields). Put **`display(...)` / `concat` / print** in its own cell when the compute cell would cross 40 lines.
 - **Evidence before story claims.** Never say a filter or bucket “does not change the story” (or similar) unless the notebook shows **before/after row counts** or a **before/after view** from the current kernel run for the encoding that matters.
 - **Best-practice sources only from the table.** Card and notebook **sources** come from the **Source** column in [`best-practices.md`](best-practices.md) only—never “step 12 small n in this skill”, `SKILL.md`, or the internal step label.
 - **No interaction by default.** After the chart is **static** (marks, encodings, scales—no `selection_*`, no bound `alt.param`, no `transform_filter` driven by a param), run [Phase 1 — Static to interactive](#phase-1--static-to-interactive) before any step 12 interaction code. Do not wire brushing, clicking, or dropdowns until the user answers that phase.
@@ -94,7 +94,7 @@ After step 1b, ask once:
 
 **Teaching on:** question, decision, best practice, Altair snippet on the card; full notebook markdown template; a **new chart cell** for each step that changes the chart, from the first step that gives a mark something to draw (usually step 5 or 6), so the notebook keeps a scrollable trail.
 
-**Teaching off:** same questions, decisions, and best practices; card says `Code: notebook, Step <n>/14` instead of a snippet; short notebook markdown (no Altair feature / How it works / Try); named code parts (`base`, `bars`, `pick`, `map_m`, …) in **one chart cell** at the bottom of the notebook. After each decision, edit that cell in place and re-run it, so it always shows the chart as it stands at that step; its first line is a comment naming the step, e.g. `# Step 6/14: colour`, so a half-built chart does not read as a bug. Step 14 checks each state with PNGs you save yourself; those stay out of the notebook.
+**Teaching off:** same questions, decisions, and best practices; card says `Code: notebook, Step <n>/14` instead of a snippet; short notebook markdown (no Altair feature / How it works / Try); named code parts (`base`, `bars`, `pick`, `map_m`, …) in **exactly one chart cell**, always the last cell of the notebook. That cell holds the whole chart definition, its display and its PNG save. After each decision, edit that cell in place and re-run it, so it always shows the chart as it stands at that step; its first line is a comment naming the step, e.g. `# Step 6/14: colour`, so a half-built chart does not read as a bug. Step 14 checks each state from that cell, by saving PNGs; never in a new chart cell.
 
 **Mid-switch:** off → on: add the full template and a new chart cell from the next step; leave the old chart cell where it is; offer to backfill earlier steps. on → off: keep what is already in the notebook; add one chart cell at the bottom and edit it in place from then on.
 
@@ -330,11 +330,11 @@ Each section starts with a markdown cell from the template for the current mode.
 
 - **One job per cell:** imports alone; helpers alone; filter with counts alone; assign `df_work` alone; one profiling column alone; one cache write alone—never `import` + helper, or slice filter + build frame, in one cell.
 - **Cell ids:** every code and markdown cell needs an `id` (nbformat 5). If Jupyter warns `MissingIDFieldWarning`, assign `id` (e.g. eight hex chars from `uuid.uuid4().hex[:8]`) on **every** cell before the step is done.
-- **Never** two grammar steps in one cell, except the teaching-off chart cell, which holds the chart so far; each step edits only its own lines there.
+- **Never** two grammar steps in one cell, except the teaching-off chart cell, which holds the whole chart so far; each step edits only its own lines there.
 - **Never** combine filter, aggregate, and chart build in one cell when they belong to separate turns—split them.
 - **Never** combine a dataframe transform with **writing the cache** (`to_parquet`, DuckDB `COPY`, etc.) in one cell—the write is always the next cell after the user approved the transform.
 - **Never overwrite a cache file** with a filtered subset—use a new path or skip caching the filter step.
-- **Hard cap: 40 lines per code cell** (fewer is better), including **data prep** profiling. Candidate profiling: **one column per cell** (see data prep layout)—not one union query for all tag fields.
+- **Hard cap: 40 lines per code cell** (fewer is better), including **data prep** profiling. The one exception is the teaching-off chart cell, which holds the whole chart; keep it compact instead. Candidate profiling: **one column per cell** (see data prep layout)—not one union query for all tag fields.
 - **Before run:** count lines in each new code cell; if **>40**, split before save or execute.
 
 Before you say a step is done: **save**, **run the new cells in the notebook kernel** (cwd = notebook folder), and fix errors. Keep the chat card short and point to `## Step <n>/14: <title>`.
@@ -344,8 +344,22 @@ Before you say a step is done: **save**, **run the new cells in the notebook ker
 In Jupyter or marimo, the user sees the chart grow in the notebook in both modes. A step "changes the chart" when it changes the spec (mark, encodings, transforms in the spec, scales, layout, params, text); data prep steps and skipped steps do not.
 
 - **Teaching on: one new chart cell per step.** Each step that changes the chart ends its section with a **new** code cell that displays the chart as it stands after that step (e.g. `chart` as the cell's last line). Earlier chart cells stay as they are, so scrolling up shows how the chart grew.
-- **Teaching off: one chart cell, edited in place.** Create one chart cell at the bottom of the notebook at the first step that gives a mark something to draw. After each decision, edit that cell in place and re-run it, so it always shows the chart as it stands at that step. Its first line is a comment naming the step, e.g. `# Step 6/14: colour` (update it each step), so a half-built chart does not read as a bug. Put each new step's markdown and non-chart cells (data, transforms on the dataframe) **above** the chart cell, so it stays last. Re-run the cells it depends on first. The 40-line cap applies to it too: when it would cross 40 lines, move finished named parts (e.g. `base`, `bars`) into their own cells above it and keep the composition in the chart cell.
-- **Both modes:** keep the renderer already active; do not call `alt.renderers.enable`, so the charts stay interactive. After each re-run, save a PNG with `chart.save(path)` (vl-convert) to a folder next to the notebook (create it first: `Path("chart_checks").mkdir(exist_ok=True)`) and look at it before you describe the chart. Outside a notebook, the script keeps one chart definition and you save the same PNG after each step.
+- **Teaching off: exactly one chart cell, always last, edited in place.**
+  - Create it at the first step that gives a mark something to draw. Its first line is a comment naming the step, e.g. `# Step 6/14: colour`; update it every step, so a half-built chart does not read as a bug.
+  - It holds the **whole chart definition** (every named part: `base`, layers, params, composition), the **display** (`chart` as its last line) and the **PNG self-check save** (`chart.save(...)` and the width check). Never split the chart over several cells, and never put the PNG save in a separate cell.
+  - It is **always the last cell** of the notebook. Put each new step's markdown and its non-chart cells (data, transforms on the dataframe, printed counts) **above** it. Cells above it must not display or save a chart.
+  - After each decision, **edit that cell in place** with the notebook's edit tool and re-run it (re-run the cells it depends on first). Never delete it and insert a new one, and never add a second chart cell.
+  - A check that needs a chart (a selection state, a filter value) goes in that cell or in a PNG saved from it, never in a new chart cell. Remove temporary check lines once the PNG is saved.
+  - The 40-line cap does not apply to this cell; keep it compact instead.
+- **Both modes:** keep the renderer already active; do not call `alt.renderers.enable`, so the charts stay interactive. Save the PNG from the chart cell itself, after each re-run: `chart.save(path, scale_factor=1)` (vl-convert) to a folder next to the notebook (create it first: `Path("chart_checks").mkdir(exist_ok=True)`), then look at it before you describe the chart. Outside a notebook, the script keeps one chart definition and you save the same PNG after each step.
+- **Teaching off example:** see `examples.md`, *Chart cells in the notebook*.
+
+#### Width budget
+
+A notebook output area is about 900 px wide; anything wider is clipped on the right in the notebook, even when the saved PNG shows the whole chart. In both modes:
+
+- The **whole chart, including legends and titles, fits about 900 px wide.** Size the panels from that budget (e.g. `width` per view = budget / number of columns, minus axis labels), put a legend at the bottom or top (`legend=alt.Legend(orient="bottom")`) instead of on the right of a wide layout, or use `autosize=alt.AutoSizeParams(type="fit", contains="padding")` with an explicit total `width`.
+- **Check it in numbers, not by eye.** Read the saved PNG's pixel width and divide by the scale factor; with `scale_factor=1`: `png_width = int.from_bytes(Path(path).read_bytes()[16:20], "big")` (the PNG header). If `png_width` is over 900, resize and re-run before you go on.
 
 #### PNG checks
 
@@ -353,6 +367,7 @@ Look at each saved PNG for these before you describe the chart or call the step 
 
 - **More reads as more.** On a sequential scale for a magnitude (counts, totals, shares), darker or more saturated means more. Find the largest value in the plotted table and check its mark in the PNG: it must not be the palest. If it is, fix the scale (scheme, domain, or `reverse`) or say why on the card.
 - **Nothing clipped.** Every view, axis label, legend, and title is inside the image, with no edge cut off (often the right side of a side-by-side layout). If something is cut, adjust `width`/`height` or the layout (e.g. `autosize`), save again and re-check.
+- **Fits the notebook.** The PNG's pixel width (divided by the scale factor) is at most the [width budget](#width-budget), about 900 px. A PNG that shows the whole chart can still be clipped in the notebook if it is wider.
 
 Cache write pattern (aggregate approved; filter in a later cell; paths under gitignored cache dir):
 
@@ -369,7 +384,7 @@ df_agg.to_parquet(cache_dir / "working_agg.parquet")
 
 ```text
 ## Step <n>/14: <step> (view <name>)
-**Grammar component:** <copy the Grammar component column from Fixed step order for step n>
+**Grammar component:** <copy the Grammar component column from Fixed step order for Step <n>/14>
 **Best practice:** <rule>. <why>. <strength: classic / well supported / single source / taste, and where it applies>.
 **Correctness:** <only for a correctness rule, instead of Best practice and Sources: rule. why.>
 **Sources:** <≤2 works copied verbatim from best-practices.md Source column>
@@ -384,7 +399,7 @@ df_agg.to_parquet(cache_dir / "working_agg.parquet")
 
 ```text
 ## Step <n>/14: <step> (view <name>)
-**Grammar component:** <copy the Grammar component column from Fixed step order for step n>
+**Grammar component:** <copy the Grammar component column from Fixed step order for Step <n>/14>
 **Best practice:** <rule>. <why>. <strength>.
 **Sources:** <same as teaching on>
 **Correctness:** <only for a correctness rule, instead of Best practice and Sources>
@@ -413,7 +428,7 @@ Notebook: ## Step <n>/14: <step> (<what changed>)
 Next: Step <n+1>/14: <step>. Ready?
 ```
 
-**Teaching off:** same, but no Altair block; instead `Code: notebook, step <n>`.
+**Teaching off:** same, but no Altair block; instead `Code: notebook, Step <n>/14`.
 
 For step 2, the card also lists what you found in the data, the **candidate-column table**, and **top category values / placeholders** before any column is chosen.
 
@@ -738,14 +753,14 @@ After step 14, run **[Phase 2 — Taking a step back](#phase-2--taking-a-step-ba
 
 **Teaching on:**
 
-- Walk through the final spec using the **Grammar component** values from the [Fixed step order](#fixed-step-order) table, in step order 2→14 (skip steps that do not apply). Under each heading, note which view owns it and link to `## Step n`. Mention workarounds once under the component they belong to.
-- Add a last chart cell with the final chart.
+- Walk through the final spec using the **Grammar component** values from the [Fixed step order](#fixed-step-order) table, in step order 2→14 (skip steps that do not apply). Under each heading, note which view owns it and link to `## Step <n>/14`. Mention workarounds once under the component they belong to.
+- Add a last chart cell with the final chart, within the [width budget](#width-budget).
 - Recap decisions with their best practices. No new judgments.
 - Complete Phase 2; offer **`@grill-my-chart`** when installed (step 1 intent + chart path). Do not critique yourself.
 
 **Teaching off:**
 
-- The chart cell already shows the final chart: set its first line to `# Final chart`, re-run it, and check its PNG.
+- The chart cell, still the last cell, already shows the final chart: edit its first line to `# Final chart` in place, re-run it, and check its PNG (including the width budget). Do not add a new chart cell for the final chart.
 - Recap decisions with their best practices.
 - Offer the spec walk-through; do not show it unless the user asks.
 - Complete Phase 2; same chart-critique hand-off offer as above.

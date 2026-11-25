@@ -20,7 +20,7 @@ def _section(text: str, heading: str) -> str:
 def test_chart_cells_section_describes_both_modes() -> None:
     section = _section(_text("SKILL.md"), "### Chart cells by teaching mode")
     assert "**Teaching on: one new chart cell per step.**" in section
-    assert "**Teaching off: one chart cell, edited in place.**" in section
+    assert "**Teaching off: exactly one chart cell, always last, edited in place.**" in section
     assert "re-run it" in section
     assert "`# Step 6/14: colour`" in section
     assert "keep the renderer already active; do not call `alt.renderers.enable`" in section and "interactive" in section
@@ -30,7 +30,7 @@ def test_chart_cells_section_describes_both_modes() -> None:
 def test_teaching_mode_summaries_match_the_chart_cells() -> None:
     skill = _text("SKILL.md")
     assert "a **new chart cell** for each step that changes the chart" in skill
-    assert "in **one chart cell** at the bottom of the notebook" in skill
+    assert "in **exactly one chart cell**, always the last cell of the notebook" in skill
     assert "(#chart-cells-by-teaching-mode)" in skill
 
 
@@ -103,3 +103,76 @@ def test_png_examples_create_the_folder_first() -> None:
         text = _text(name)
         if 'chart_checks' in text:
             assert 'Path("chart_checks").mkdir(exist_ok=True)' in text, name
+
+
+
+def _teaching_off_example() -> str:
+    section = _text("examples.md").split("### Chart cells in the notebook", 1)[1].split("\n## ", 1)[0]
+    blocks = re.findall(r"```python chart\n(.*?)```", section, re.DOTALL)
+    assert len(blocks) == 1, "the teaching-off example is exactly one chart cell"
+    return blocks[0]
+
+
+def test_teaching_off_example_is_one_cell_with_definition_display_and_png_check() -> None:
+    lines = [line for line in _teaching_off_example().splitlines() if line.strip()]
+    assert re.match(r"# Step \d+/14: ", lines[0])
+    assert lines[-1] == "chart", "the cell ends by displaying the chart"
+    code = "\n".join(lines)
+    assert code.count("alt.Chart(") == 1 and "chart = " in code  # the whole definition is here
+    assert 'mkdir(exist_ok=True)' in code and "chart.save(" in code and "scale_factor=1" in code
+    assert "png_width" in code and "900" in code
+    assert "renderers.enable" not in code
+
+
+def test_teaching_off_example_runs_and_fits_the_width_budget(tmp_path, monkeypatch) -> None:
+    import altair as alt
+    import pandas as pd
+
+    monkeypatch.chdir(tmp_path)
+    df = pd.DataFrame(
+        {"category": ["east", "east", "west"], "level": ["low", "mid", "low"], "value": [12.0, 18.0, 9.0]}
+    )
+    namespace = {"alt": alt, "df": df}
+    exec(_teaching_off_example(), namespace)  # noqa: S102
+    png = tmp_path / "chart_checks" / "step-07.png"
+    assert png.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+    assert namespace["png_width"] == int.from_bytes(png.read_bytes()[16:20], "big")
+    assert 0 < namespace["png_width"] <= 900
+
+
+def test_teaching_off_rules_forbid_split_moved_and_reinserted_chart_cells() -> None:
+    section = _section(_text("SKILL.md"), "### Chart cells by teaching mode")
+    off = section.split("- **Teaching off:", 1)[1].split("\n- **Both modes:**", 1)[0]
+    sub_bullets = [line.strip() for line in off.splitlines() if line.startswith("  - ")]
+    assert len(sub_bullets) >= 5
+    joined = " ".join(sub_bullets)
+    for rule in (
+        "**whole chart definition**",
+        "**display**",
+        "**PNG self-check save**",
+        "Never split the chart over several cells",
+        "never put the PNG save in a separate cell",
+        "**always the last cell**",
+        "must not display or save a chart",
+        "**edit that cell in place**",
+        "Never delete it and insert a new one",
+        "never in a new chart cell",
+    ):
+        assert rule in joined, rule
+    finish_off = _text("SKILL.md").split("## Finish", 1)[1].split("**Teaching off:**", 1)[1].split("\n\n", 2)[1]
+    assert "Do not add a new chart cell" in finish_off and "in place" in finish_off
+
+
+def test_width_budget_applies_to_both_modes_and_is_checked_in_pixels() -> None:
+    skill = _text("SKILL.md")
+    budget = _section(skill, "#### Width budget")
+    assert "900 px" in budget and "legend" in budget.lower() and "autosize" in budget
+    assert "[16:20]" in budget and "scale factor" in budget
+    assert "(#width-budget)" in _section(skill, "#### PNG checks")
+    assert skill.count("(#width-budget)") >= 3
+
+
+def test_step_placeholders_are_written_step_n_of_14() -> None:
+    skill = _text("SKILL.md")
+    assert "step <n>" not in skill and "step n>" not in skill and "`## Step n`" not in skill
+    assert "`Code: notebook, Step <n>/14`" in skill
