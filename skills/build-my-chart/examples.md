@@ -104,17 +104,21 @@ Next: Step 8/14: Field details. Ready?
 
 **Teaching on:** steps 5, 6 and 7 each end their section with a **new** chart cell (the bars, then the colours, then the normalized stack), so scrolling up shows the chart at each step.
 
-**Teaching off:** exactly one chart cell, always the last cell of the notebook. It holds the whole chart, its display and its PNG self-check; the agent edits it in place after each decision and re-runs it. After Step 7/14 it reads:
+**Teaching off:** building-block cells define the chart and never display or save; only the last cell of the notebook renders the current chart and does the PNG self-check. After Step 7/14 the two cells read (`# %%` marks where a cell starts):
 
 ```python chart
-# Step 7/14: overlap (normalized stack)
-from pathlib import Path
-
-chart = alt.Chart(df).mark_bar().encode(
+# %% building block: bars (edited in place; never displays or saves)
+bars = alt.Chart(df).mark_bar().encode(
     x=alt.X("value:Q", stack="normalize", axis=alt.Axis(format="%")),
     y="category:N",
     color=alt.Color("level:O", legend=alt.Legend(orient="bottom")),
-).properties(width=600)
+)
+
+# %% last cell (the only cell that renders)
+# Step 7/14: overlap (normalized stack)
+from pathlib import Path
+
+chart = bars.properties(width=600)
 
 # PNG self-check, in this cell: look at the PNG, and keep it within the 900 px width budget
 Path("chart_checks").mkdir(exist_ok=True)
@@ -124,7 +128,7 @@ print(f"chart_checks/step-07.png: {png_width} px wide (budget 900)")
 chart
 ```
 
-At Step 8/14 the agent edits this same cell: the first line becomes `# Step 8/14: field details` and the `level` sort is added. It does not add a cell below it, does not move the save into its own cell, and does not delete and re-insert it. Data cells for later steps go above it, and cells above it do not display or save a chart (except chart cells written before a switch from teaching on, which stay as they are). In both modes the cell output is the interactive chart.
+At Step 8/14 the agent adds the `level` sort to the `bars` cell in place, re-runs it, then edits the last cell's first line to `# Step 8/14: field details` and re-runs it. It does not add a second rendering cell or a new version of `bars`, does not move the save out of the last cell, and does not delete and re-insert cells. New building-block and data cells go above the last cell, and cells above it do not display or save a chart (except chart cells written before a switch from teaching on, which stay as they are). In both modes the rendered output is the interactive chart.
 
 ## Walkthrough B — two views, explore (linked brush)
 
@@ -154,4 +158,4 @@ If the user later adds a one-feature GeoJSON as `shapes`, step 11 uses the proje
 
 **Teaching on:** walk the final spec by grammar component (Fixed step order table), add a last chart cell with the final chart, recap decisions, optionally suggest chart-critique.
 
-**Teaching off:** the chart cell, still the last cell, already shows the final chart; edit its first line to `# Final chart` in place, re-run it (PNG and width check included), recap decisions, offer spec walk-through.
+**Teaching off:** the last cell already shows the final chart; edit its first line to `# Final chart` in place, re-run it (PNG and width check included), recap decisions, offer spec walk-through.

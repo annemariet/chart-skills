@@ -20,8 +20,8 @@ def _section(text: str, heading: str) -> str:
 def test_chart_cells_section_describes_both_modes() -> None:
     section = _section(_text("SKILL.md"), "### Chart cells by teaching mode")
     assert "**Teaching on: one new chart cell per step.**" in section
-    assert "**Teaching off: exactly one chart cell, always last, edited in place.**" in section
-    assert "re-run it" in section
+    assert "**Teaching off: building-block cells, and only the last cell renders.**" in section
+    assert "re-run the last cell" in section
     assert "`# Step 6/14: colour`" in section
     assert "keep the renderer already active; do not call `alt.renderers.enable`" in section and "interactive" in section
     assert "chart.save(" in section and "vl-convert" in section
@@ -30,13 +30,13 @@ def test_chart_cells_section_describes_both_modes() -> None:
 def test_teaching_mode_summaries_match_the_chart_cells() -> None:
     skill = _text("SKILL.md")
     assert "a **new chart cell** for each step that changes the chart" in skill
-    assert "in **exactly one chart cell**, always the last cell of the notebook" in skill
+    assert "in **building-block cells** that never display or save, and **one last cell**, always the last cell of the notebook" in skill
     assert "(#chart-cells-by-teaching-mode)" in skill
 
 
 def test_teaching_off_chart_cell_example_starts_with_step_comment() -> None:
     blocks = re.findall(r"```python chart\n(.*?)```", _text("examples.md"), re.DOTALL)
-    assert any(re.match(r"# Step \d+/14: ", block) for block in blocks)
+    assert any(re.search(r"^# Step \d+/14: ", block, re.MULTILINE) for block in blocks)
 
 
 def test_nothing_says_teaching_off_hides_the_chart() -> None:
@@ -116,19 +116,47 @@ def test_png_examples_create_the_folder_first() -> None:
 def _teaching_off_example() -> str:
     section = _text("examples.md").split("### Chart cells in the notebook", 1)[1].split("\n## ", 1)[0]
     blocks = re.findall(r"```python chart\n(.*?)```", section, re.DOTALL)
-    assert len(blocks) == 1, "the teaching-off example is exactly one chart cell"
+    assert len(blocks) == 1, "the teaching-off example is one block of notebook cells"
     return blocks[0]
 
 
-def test_teaching_off_example_is_one_cell_with_definition_display_and_png_check() -> None:
-    lines = [line for line in _teaching_off_example().splitlines() if line.strip()]
-    assert re.match(r"# Step \d+/14: ", lines[0])
-    assert lines[-1] == "chart", "the cell ends by displaying the chart"
-    code = "\n".join(lines)
-    assert code.count("alt.Chart(") == 1 and "chart = " in code  # the whole definition is here
+def _teaching_off_cells() -> list[list[str]]:
+    """The example's notebook cells: each starts at a `# %%` marker line (not part of the cell)."""
+    cells: list[list[str]] = []
+    for line in _teaching_off_example().splitlines():
+        if line.startswith("# %%"):
+            cells.append([])
+        elif cells:
+            cells[-1].append(line)
+        else:
+            assert not line.strip(), "every line of the example belongs to a `# %%` cell"
+    return [[line for line in cell if line.strip()] for cell in cells]
+
+
+def _displays_or_saves(code: str) -> bool:
+    import ast
+
+    tree = ast.parse(code)
+    bare_expressions = [node for node in tree.body if isinstance(node, ast.Expr)]
+    return bool(bare_expressions) or ".save(" in code or "display(" in code
+
+
+def test_teaching_off_example_has_building_blocks_and_one_rendering_last_cell() -> None:
+    cells = _teaching_off_cells()
+    assert len(cells) >= 2, "at least one building-block cell and the last cell"
+    *blocks, last = cells
+    for block in blocks:
+        code = "\n".join(block)
+        assert "alt.Chart(" in code or "transform" in code, code  # it builds part of the chart
+        assert not _displays_or_saves(code), "a building-block cell never displays or saves"
+        assert not re.match(r"# Step \d+/14: ", block[0]), "only the last cell names the step"
+    assert re.match(r"# Step \d+/14: ", last[0]), "the last cell's first line names the step"
+    assert last[-1] == "chart", "the last cell ends by displaying the chart"
+    code = "\n".join(last)
     assert 'mkdir(exist_ok=True)' in code and "chart.save(" in code and "scale_factor=1" in code
     assert "png_width" in code and "900" in code
-    assert "renderers.enable" not in code
+    assert "renderers.enable" not in _teaching_off_example()
+    assert sum("chart.save(" in "\n".join(cell) for cell in cells) == 1
 
 
 def test_teaching_off_example_runs_and_fits_the_width_budget(tmp_path, monkeypatch) -> None:
@@ -140,34 +168,52 @@ def test_teaching_off_example_runs_and_fits_the_width_budget(tmp_path, monkeypat
         {"category": ["east", "east", "west"], "level": ["low", "mid", "low"], "value": [12.0, 18.0, 9.0]}
     )
     namespace = {"alt": alt, "df": df}
-    exec(_teaching_off_example(), namespace)  # noqa: S102
+    for cell in _teaching_off_cells():  # run the cells in notebook order
+        exec("\n".join(cell), namespace)  # noqa: S102
     png = tmp_path / "chart_checks" / "step-07.png"
     assert png.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
     assert namespace["png_width"] == int.from_bytes(png.read_bytes()[16:20], "big")
     assert 0 < namespace["png_width"] <= 900
 
 
-def test_teaching_off_rules_forbid_split_moved_and_reinserted_chart_cells() -> None:
+def _teaching_off_rule_bullets() -> list[str]:
     section = _section(_text("SKILL.md"), "### Chart cells by teaching mode")
     off = section.split("- **Teaching off:", 1)[1].split("\n- **Both modes:**", 1)[0]
-    sub_bullets = [line.strip() for line in off.splitlines() if line.startswith("  - ")]
-    assert len(sub_bullets) >= 5
-    joined = " ".join(sub_bullets)
-    for rule in (
-        "**whole chart definition**",
-        "**display**",
-        "**PNG self-check save**",
-        "Never split the chart over several cells",
-        "never put the PNG save in a separate cell",
-        "**always the last cell**",
-        "must not display or save a chart",
-        "**edit that cell in place**",
-        "Never delete it and insert a new one",
-        "never in a new chart cell",
-    ):
-        assert rule in joined, rule
+    return [line.strip() for line in off.splitlines() if line.startswith("  - ")]
+
+
+def test_teaching_off_rules_building_blocks_edit_in_place_only_last_cell_renders() -> None:
+    bullets = _teaching_off_rule_bullets()
+    heads = [re.match(r"- \*\*(.+?)\*\*", bullet).group(1) for bullet in bullets[:4]]
+    assert heads == ["Building-block cells.", "Edit in place.", "Only the last cell renders.", "Re-run, never stack."]
+    building, in_place, last, rerun = bullets[:4]
+    assert "**never displays a chart and never saves anything**" in building
+    assert "Never delete it and insert a new one" in in_place and "never add a new version of it below" in in_place
+    assert "**displays**" in last and "**PNG self-check save**" in last and "width check" in last
+    assert "`# Step 6/14: colour`" in last and "Never put the PNG save in another cell" in last
+    assert "re-run the building-block cells you edited, then re-run the last cell" in rerun
+    assert "**Never stack rendered versions**" in rerun
+    joined = " ".join(bullets)
+    assert "must not display or save a chart" in joined and "never in a new chart cell" in joined
+    assert "defined once, in a building-block cell, and `add_params` goes on its owner sub-chart only" in joined
+    for name in FILES:
+        text = _text(name)
+        for old in ("Never split the chart", "exactly one chart cell", "whole chart definition", "the one chart cell"):
+            assert old not in text, (name, old)
     finish_off = _text("SKILL.md").split("## Finish", 1)[1].split("**Teaching off:**", 1)[1].split("\n\n", 2)[1]
-    assert "Do not add a new chart cell" in finish_off and "in place" in finish_off
+    assert "`# Final chart` in place" in finish_off and "Do not add a new chart cell" in finish_off
+    assert "then the last cell" in finish_off
+
+
+def test_teaching_on_is_unchanged() -> None:
+    section = _section(_text("SKILL.md"), "### Chart cells by teaching mode")
+    assert (
+        "- **Teaching on: one new chart cell per step.** Each step that changes the chart ends its section with a "
+        "**new** code cell that displays the chart as it stands after that step (e.g. `chart` as the cell's last "
+        "line). Earlier chart cells stay as they are, so scrolling up shows how the chart grew."
+    ) in section
+    assert "Teaching on: a **new** chart cell per step." in _text("SKILL.md")
+    assert "teaching on: a new chart cell per step;" in _text("best-practices.md")
 
 
 def test_width_budget_applies_to_both_modes_and_is_checked_in_pixels() -> None:
@@ -193,7 +239,7 @@ def _mid_switch_on_to_off() -> str:
 def test_switch_to_teaching_off_keeps_earlier_chart_cells_as_the_only_exception() -> None:
     on_to_off = _mid_switch_on_to_off()
     assert "chart cells written before the switch stay as they are" in on_to_off
-    assert "only that single last chart cell displays or saves a chart" in on_to_off
+    assert "only that last cell displays or saves a chart" in on_to_off
     assert "keep what is already in the notebook" not in on_to_off
     # Every statement of the "cells above it" rule carries the switch exception, in each file that has one.
     stated = 0
@@ -203,7 +249,7 @@ def test_switch_to_teaching_off_keeps_earlier_chart_cells_as_the_only_exception(
             if "above it" in lowered and ("must not display or save" in lowered or "do not display or save" in lowered):
                 stated += 1
                 assert "written before a switch from teaching on" in line, (name, line)
-            if "only that cell displays or saves" in lowered:
+            if name == "best-practices.md" and "the only cell that renders" in lowered:
                 stated += 1
                 assert "written before a switch from teaching on" in line, (name, line)
     assert stated == 3
