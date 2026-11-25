@@ -43,7 +43,7 @@ Not for judging a finished chart. If a chart-critique skill is installed, sugges
 - **Save the notebook.** Save to disk before saying a step is done.
 - **Run the notebook.** After adding a step’s cells, **execute them in the notebook kernel** with working directory = the notebook’s folder (same as JupyterLab default). Numbers you tell the user must come from that run, not from a separate shell one-liner. Do not call a step done until the new cells run without error. Prefer self-contained cells (pandas/polars + Altair + paths the user chose); avoid `import` from repo `scripts/` unless the setup cell ran and the user opted in.
 - **Show the chart at every step** (notebook contexts). From the first step that gives a mark something to draw, the notebook shows the chart as it stands after each step that changes it, in both teaching modes; see [Chart cells](#chart-cells-by-teaching-mode). Teaching on: a **new** chart cell per step. Teaching off: **one** chart cell at the bottom, edited in place and re-run.
-- **Interactive in the notebook, PNG to check.** Keep the default Altair renderer so every chart in the notebook stays interactive; do not switch to a static renderer. To check a chart yourself, save a PNG with `chart.save(...)` (vl-convert) to a folder next to the notebook, look at it, then go on. The PNG is for you; the notebook shows the interactive chart.
+- **Interactive in the notebook, PNG to check.** Keep the default Altair renderer so every chart in the notebook stays interactive; do not switch to a static renderer. To check a chart yourself, save a PNG with `chart.save(...)` (vl-convert) to a folder next to the notebook, look at it with the [PNG checks](#png-checks), then go on. The PNG is for you; the notebook shows the interactive chart.
 - **Count lines before run.** Before save or execute, count **non-blank** lines in each new code cell; if **>40**, split it before run. Profiling uses **one column per cell** (no `UNION ALL` across tag fields). Put **`display(...)` / `concat` / print** in its own cell when the compute cell would cross 40 lines.
 - **Evidence before story claims.** Never say a filter or bucket “does not change the story” (or similar) unless the notebook shows **before/after row counts** or a **before/after view** from the current kernel run for the encoding that matters.
 - **Best-practice sources only from the table.** Card and notebook **sources** come from the **Source** column in [`best-practices.md`](best-practices.md) only—never “step 12 small n in this skill”, `SKILL.md`, or the internal step label.
@@ -319,18 +319,12 @@ Write the walk-through as a notebook, **one section per step**. The file must ex
 from pathlib import Path
 import sys
 
-def _repo_root(start: Path) -> Path | None:
-    for parent in [start, *start.parents]:
-        if (parent / "pyproject.toml").is_file():
-            return parent
-    return None
-
-_root = _repo_root(Path.cwd())
-if _root is not None and str(_root) not in sys.path:
+_root = Path.cwd()  # the notebook's folder; never search the folders above it
+if str(_root) not in sys.path:
     sys.path.insert(0, str(_root))
 ```
 
-Prefer chart code that only needs the user’s data paths and the dataframe library they chose—**not** `from scripts…` imports. If the user explicitly needs a repo helper, confirm the setup cell ran in the same kernel first.
+Prefer chart code that only needs the user’s data paths and the dataframe library they chose—**not** `from scripts…` imports. Never look for files (a `pyproject.toml`, a project root, helpers) in the folders above the working directory: only the working directory and the paths the user gives you. If the user explicitly needs a helper that lives elsewhere, ask for its path, and confirm the setup cell ran in the same kernel first.
 
 Each section starts with a markdown cell from the template for the current mode. Then **one or more code cells** add **only this step's layer change**:
 
@@ -352,6 +346,13 @@ In Jupyter or marimo, the user sees the chart grow in the notebook in both modes
 - **Teaching on: one new chart cell per step.** Each step that changes the chart ends its section with a **new** code cell that displays the chart as it stands after that step (e.g. `chart` as the cell's last line). Earlier chart cells stay as they are, so scrolling up shows how the chart grew.
 - **Teaching off: one chart cell, edited in place.** Create one chart cell at the bottom of the notebook at the first step that gives a mark something to draw. After each decision, edit that cell in place and re-run it, so it always shows the chart as it stands at that step. Its first line is a comment naming the step, e.g. `# Step 6/14: colour` (update it each step), so a half-built chart does not read as a bug. Put each new step's markdown and non-chart cells (data, transforms on the dataframe) **above** the chart cell, so it stays last. Re-run the cells it depends on first. The 40-line cap applies to it too: when it would cross 40 lines, move finished named parts (e.g. `base`, `bars`) into their own cells above it and keep the composition in the chart cell.
 - **Both modes:** keep the default renderer, so the charts stay interactive. After each re-run, save a PNG with `chart.save(path)` (vl-convert) to a folder next to the notebook and look at it before you describe the chart. Outside a notebook, the script keeps one chart definition and you save the same PNG after each step.
+
+#### PNG checks
+
+Look at each saved PNG for these before you describe the chart or call the step done:
+
+- **More reads as more.** On a sequential scale for a magnitude (counts, totals, shares), darker or more saturated means more. Find the largest value in the plotted table and check its mark in the PNG: it must not be the palest. If it is, fix the scale (scheme, domain, or `reverse`) or say why on the card.
+- **Nothing clipped.** Every view, axis label, legend, and title is inside the image, with no edge cut off (often the right side of a side-by-side layout). If something is cut, adjust `width`/`height` or the layout (e.g. `autosize`), save again and re-check.
 
 Cache write pattern (aggregate approved; filter in a later cell; paths under gitignored cache dir):
 

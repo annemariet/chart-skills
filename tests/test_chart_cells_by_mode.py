@@ -61,3 +61,27 @@ def test_steps_keep_the_n_of_14_citation_and_correctness_rules() -> None:
     assert "`Step <n>/14: <title>`" in skill
     assert "**Notebook only in Jupyter or marimo.**" in skill
     assert "## Correctness rules (not best practices)" in _text("best-practices.md")
+
+
+def test_png_checks_cover_scale_direction_and_clipping() -> None:
+    section = _section(_text("SKILL.md"), "#### PNG checks")
+    assert "must not be the palest" in section
+    assert "clipped" in section.lower() and "autosize" in section
+    assert "(#png-checks)" in _text("SKILL.md")
+
+
+def test_strength_wordings_are_placeholders_with_a_filled_example() -> None:
+    text = _text("best-practices.md")
+    strength_rows = [line for line in text.splitlines() if line.startswith(("| Well supported |", "| Single source |"))]
+    assert len(strength_rows) == 2
+    for row in strength_rows:
+        assert "<" in row and "…\"" not in row, row
+    assert "Filled example (Single source" in text
+
+
+def test_setup_cell_never_walks_above_the_working_directory() -> None:
+    skill = _text("SKILL.md")
+    setup = skill.split("**Setup cell (once, after step 1):**", 1)[1].split("```", 2)[1]
+    assert "Path.cwd()" in setup
+    assert ".parents" not in setup and "_repo_root" not in skill
+    assert "Never look for files" in skill

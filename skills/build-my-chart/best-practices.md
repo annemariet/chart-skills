@@ -7,9 +7,11 @@ Rules for step cards and notebook markdown cells. The agent explains each as **r
 | Strength | When | Agent wording (short) |
 | --- | --- | --- |
 | Classic | 3+ independent sources, at least one pre-2000 book or experiment, no published dissent | "One of the oldest rules in dataviz" |
-| Well supported | 2+ independent sources; or 3+ with dissent or chart-type limits | "Most guides agree, but…" (name the limit) |
-| Single source | One source, including rules only found in another skill | "One study (or guide) suggests…" |
+| Well supported | 2+ independent sources; or 3+ with dissent or chart-type limits | "Most guides agree, but `<the limit>`" |
+| Single source | One source, including rules only found in another skill | "One `<study or guide>` (`<author year>`) suggests `<the claim>`" |
 | Taste | No source, or the source calls it convention | "This is a matter of taste" |
+
+The wordings are patterns, not text to copy. Replace every `<…>` with the actual limit, source and claim for this rule, and never print `<`, `>` or a trailing `…` on the card. Filled example (Single source, step 12): "One study (Becker & Cleveland 1987) suggests that brushing items in one view and highlighting the same items in the others helps readers link views." Filled example (Well supported, step 7): "Most guides agree, but no single stack type always wins."
 
 **Compound strength** (still one strength tag in the card): **Classic for bars; debated for lines** means use Classic pushback for bar charts and Well supported (name Tufte dissent) for line charts.
 
