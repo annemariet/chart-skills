@@ -256,7 +256,7 @@ Runnable pattern (only after user approves a brush; synthetic `df`):
 import altair as alt
 
 static_points = alt.Chart(df).mark_point().encode(x="value:Q", y="n:Q", color="category:N")
-brush = alt.selection_interval(encodings=["x"])
+brush = alt.selection_interval(encodings=["x"], name="brush")
 interactive_points = static_points.add_params(brush)
 interactive_points.to_dict()
 ```
@@ -275,7 +275,7 @@ Self-contained check (snippet test):
 ```python chart
 import altair as alt
 
-brush = alt.selection_interval(encodings=["x"])
+brush = alt.selection_interval(encodings=["x"], name="brush")
 points = alt.Chart(df).mark_point().encode(x="value:Q", y="n:Q", color="category:N").add_params(brush)
 bars = alt.Chart(df).mark_bar().encode(x="sum(value):Q", y="category:N").transform_filter(brush)
 (points & bars).to_dict()
@@ -585,8 +585,8 @@ side = (bars | alt.Chart(df).mark_point().encode(x="value:Q", y="n:Q", color="le
     color="independent"
 )
 
-# Linked views: a brush on the scatter filters the bars
-brush = alt.selection_interval(encodings=["x"])
+# Linked views: a brush on the scatter filters the bars; only the scatter owns it (add_params), the bars filter on it
+brush = alt.selection_interval(encodings=["x"], name="brush")
 points = alt.Chart(df).mark_point().encode(
     x="value:Q",
     y="n:Q",
@@ -599,7 +599,7 @@ filtered_bars = alt.Chart(df).mark_bar().encode(
 linked = points & filtered_bars
 
 # A click on one view highlights the same category in another
-pick = alt.selection_point(fields=["category"])
+pick = alt.selection_point(fields=["category"], name="pick")
 legend_bars = alt.Chart(df).mark_bar().encode(
     x="count():Q",
     y="category:N",
@@ -613,7 +613,7 @@ highlighted_points = alt.Chart(df).mark_point().encode(
 clicked = legend_bars | highlighted_points
 
 # Category click filters another view; recompute shares for the selection (filter before joinaggregate)
-category_pick = alt.selection_point(fields=["category"])
+category_pick = alt.selection_point(fields=["category"], name="category_pick")
 filtered = alt.Chart(df).transform_filter(category_pick).transform_joinaggregate(
     total="sum(value)", groupby=["group"]
 ).transform_calculate(
@@ -742,6 +742,7 @@ spec = chart.to_dict()  # read the Vega-Lite spec: types, transforms, scales, pa
 
 - Conditions: `alt.when(predicate).then(...).otherwise(...)`. `alt.condition(...)` still works if the user's code has it; do not call it an error.
 - Selections: `alt.selection_point()`, `alt.selection_interval()`, `alt.param(...)`, attached with `.add_params(...)`. Not `selection_single`, `selection_multi`, or `add_selection` (deprecated since Altair 5.0).
+- **One selection, one owner.** Define each selection once, with an explicit distinct `name=` (e.g. `name="brush"`). Attach it with `.add_params(...)` only to the one subchart that owns it (the view the reader clicks or drags); the other views only use it (`transform_filter`, `alt.when`). Never call `.add_params` on a `|` or `&` composition, and never on every layer or concat member: Altair then copies the selection into each subchart and prints `UserWarning: Automatically deduplicated selection parameter with identical configuration`. Remove the cause; never silence that warning.
 - Composition: `+` / `alt.layer`, `|` / `alt.hconcat`, `&` / `alt.vconcat`, `.facet(...)`, `.resolve_scale(...)`.
 - Titles and subtitles: `alt.Title(text, subtitle=...)`. Themes: `alt.theme`, not `alt.themes`.
 - Saving to PNG or SVG needs `vl-convert-python>=1.9`; large in-spec data uses VegaFusion 2 (`alt.data_transformers.enable("vegafusion")`, which needs `pyarrow`).

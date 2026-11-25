@@ -222,3 +222,64 @@ def test_width_budget_says_900_px_is_a_heuristic() -> None:
     budget = _section(_text("SKILL.md"), "#### Width budget")
     first = budget.strip().splitlines()[0]
     assert "about 900 px wide (a heuristic: padding and screen width vary)" in first
+
+
+def _linked_views_example() -> str:
+    blocks = re.findall(r"```python chart\n(.*?)```", _text("SKILL.md"), re.DOTALL)
+    matches = [block for block in blocks if "# Linked views:" in block]
+    assert len(matches) == 1
+    return matches[0]
+
+
+def _demo_df():
+    import pandas as pd
+
+    return pd.DataFrame(
+        {
+            "category": ["east", "west", "north", "east"],
+            "group": ["a", "b", "a", "b"],
+            "level": [1, 2, 3, 1],
+            "value": [12.0, 9.0, 4.0, 7.0],
+            "n": [3, 5, 2, 4],
+        }
+    )
+
+
+def test_composed_example_owns_each_named_selection_once_and_emits_no_user_warning() -> None:
+    import warnings
+
+    import altair as alt
+
+    code = _linked_views_example()
+    assert 'alt.selection_interval(encodings=["x"], name="brush")' in code
+    assert code.count(".add_params(brush)") == 1
+    namespace = {"alt": alt, "df": _demo_df()}
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")  # any UserWarning (e.g. altair#3891 deduplication) fails the test
+        exec(code, namespace)  # noqa: S102
+        for name in ("layered", "side", "linked"):
+            namespace[name].to_dict()
+
+
+def test_selection_on_a_composition_warns_so_the_rule_is_needed() -> None:
+    import altair as alt
+    import pytest
+
+    df = _demo_df()
+    brush = alt.selection_interval(encodings=["x"], name="brush")
+    points = alt.Chart(df).mark_point().encode(x="value:Q", y="n:Q")
+    bars = alt.Chart(df).mark_bar().encode(x="sum(value):Q", y="category:N").transform_filter(brush)
+    with pytest.warns(UserWarning, match="deduplicated selection parameter"):
+        (points | bars).add_params(brush).to_dict()
+
+
+def test_every_selection_in_the_skill_has_an_explicit_name_and_the_rule_forbids_silencing() -> None:
+    skill = _text("SKILL.md")
+    for name in FILES:
+        for call in re.findall(r"alt\.selection_(?:point|interval)\((.*?)\)\n", _text(name)):
+            assert "name=" in call, (name, call)
+    rule = next(line for line in skill.splitlines() if line.startswith("- **One selection, one owner.**"))
+    assert "explicit distinct `name=`" in rule and "only to the one subchart that owns it" in rule
+    assert "never on every layer or concat member" in rule and "never silence that warning" in rule
+    for name in FILES:
+        assert "filterwarnings" not in _text(name) and "simplefilter" not in _text(name), name
