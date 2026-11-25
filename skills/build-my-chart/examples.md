@@ -100,6 +100,24 @@ Notebook: ## Step 7/14: Overlap (normalized stack)
 Next: Step 8/14: Field details. Ready?
 ```
 
+### Chart cells in the notebook (steps 5–7)
+
+**Teaching on:** steps 5, 6 and 7 each end their section with a **new** chart cell (the bars, then the colours, then the normalized stack), so scrolling up shows the chart at each step.
+
+**Teaching off:** one chart cell at the bottom of the notebook, edited in place after each decision and re-run. After step 7 it reads:
+
+```python chart
+# Step 7/14: overlap (normalized stack)
+chart = alt.Chart(df).mark_bar().encode(
+    x=alt.X("value:Q", stack="normalize", axis=alt.Axis(format="%")),
+    y="category:N",
+    color="level:O",
+)
+chart
+```
+
+At step 8 the first line becomes `# Step 8/14: field details` and the `level` sort is added in the same cell. In both modes the cell output is the interactive chart; the agent checks it with a PNG it saves itself (`chart.save("chart_checks/step-07.png")`, next to the notebook).
+
 ## Walkthrough B — two views, explore (linked brush)
 
 ### Views plan (step 4)
@@ -126,6 +144,6 @@ If the user later adds a one-feature GeoJSON as `shapes`, step 11 uses the proje
 
 ## Finish
 
-**Teaching on:** walk the final spec by grammar component (Fixed step order table), render the final chart, recap decisions, optionally suggest chart-critique.
+**Teaching on:** walk the final spec by grammar component (Fixed step order table), add a last chart cell with the final chart, recap decisions, optionally suggest chart-critique.
 
-**Teaching off:** render the final chart once, recap decisions, offer spec walk-through.
+**Teaching off:** the chart cell at the bottom already shows the final chart; set its first line to `# Final chart`, re-run it, recap decisions, offer spec walk-through.
