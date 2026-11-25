@@ -284,7 +284,7 @@ bars = alt.Chart(df).mark_bar().encode(x="sum(value):Q", y="category:N").transfo
 1. Summarize **insights from the data** (plain language). Counts and shares must match the **printed final plotted dataframe summary** in the notebook—never earlier tables.
 2. Ask how the chart should **communicate** those insights: title stating the finding, annotation, emphasis (which channel carries the message), **declutter** (drop encodings that distract), **scale honesty** (zero bar baseline, fixed colour domain, show *n* where groups are small—sources from **Source** column only).
 3. **Recommend** one improvement at a time; **ask** before changing the spec.
-4. If a chart-critique skill is installed, **offer an explicit hand-off**: `@grill-my-chart` with step 0 intent and the current chart path or spec—do not critique in this skill (see [`grill-my-chart` SKILL.md](../grill-my-chart/SKILL.md) **Hand-off after grilling** when grilling finishes).
+4. If a chart-critique skill is installed, **offer an explicit hand-off**: `@grill-my-chart` with step 0 intent and the current chart path or spec—do not critique in this skill (see the grill-my-chart skill, **Hand-off after grilling**, when grilling finishes).
 
 Record Phase 2 answers in markdown (`## Taking a step back`) even when the user keeps the chart unchanged.
 
