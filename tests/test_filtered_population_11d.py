@@ -1,4 +1,4 @@
-"""Spec checks for build-my-chart step 11d (filtered population) snippet in SKILL.md."""
+"""Spec checks for build-my-chart step 12d (filtered population) snippet in SKILL.md."""
 from __future__ import annotations
 
 import json
@@ -44,7 +44,7 @@ def _load_step11d_snippet() -> str:
         body = match.group(1)
         if STEP11D_MARKER in body:
             return body
-    raise AssertionError("step 11d chart snippet not found in SKILL.md")
+    raise AssertionError("step 12d chart snippet not found in SKILL.md")
 
 
 def build_filtered_pop_chart(*, only_2024: bool = False) -> alt.TopLevelMixin:

@@ -23,33 +23,35 @@ Not for judging a finished chart. If a chart-critique skill is installed, sugges
 ## Rules
 
 - **One step per turn.** Ask the step's question, wait for the answer, reply with the step card, stop.
-- **Grammar steps 1→13 in order.** On the card and in the notebook use exactly one `## Step <n>` heading per step **per view**—e.g. `## Step 4: mark` for the first view and `## Step 4 (view B): mark` when steps 4–11 run again. Do not start step *n+1* until step *n* is saved or **explicitly skipped**. Every step you do not run (including 9–10 when not applicable) must appear **in both chat and the notebook** as one line: `Step <n> skipped: <reason>` (name the view when several; including Step 0c).
-- **Every step question is recommend-first.** After your recommendation, ask—including step 6 (overlap).
+- **14 steps, cited with progress.** Step 1 is intent (with 1b, Altair version, and 1c, teaching mode); data preparation runs after it when needed; grammar steps 2→14 follow in order. **Cite every step** so the user sees progress, as `Step <n>/14: <title>` (e.g. `Step 1/14: define your goal`, `Step 5/14: mark`), on the card and as the step's heading (`## Step <n>/14: <title>`). Sub-steps keep the total: `Step 1b/14: Altair version`. Use exactly one heading per step **per view**: `## Step 5/14 (view B): mark` when steps 5–12 run again. Do not start step *n+1* until step *n* is saved or **explicitly skipped**. Every step you do not run (including 10–11 when not applicable) must appear **in both chat and the notebook** (or script) as one line: `Step <n>/14 skipped: <reason>` (name the view when several; including Step 1c).
+- **Notebook only in Jupyter or marimo.** Use a notebook (create it, write the steps in it, run its cells) only when you are working in Jupyter or marimo, or when the user explicitly asks for one. Otherwise work in chat and put the code in a plain Python script; wherever this skill says *notebook*, use the script (decisions and step headings as comments) and chat instead.
+- **Every step question is recommend-first.** After your recommendation, ask—including step 7 (overlap).
 - **Read the data yourself.** Never ask the user to describe the data. Ask which dataset and which columns, then inspect it.
 - **Recommend, then ask.** For every choice that changes the chart, the data, or how the code runs (dataframe library, caching, where a transform lives, cleaning rules, teaching mode), recommend one option, give the reason in one line, name the alternatives, and ask. Do not decide for the user. **No code before the answer:** in **data prep** and grammar steps alike, do not write cells that depend on a choice until the user answers—including **`import pandas` / `import polars`**, profiling loads, cache reads/writes, or cleaning transforms. Data prep **always** asks the **dataframe library** before any profiling code. **Exceptions (you just do):** variable names, how code is split into cells, formatting, comment wording **after** the library is chosen.
   - Card shape: `I recommend <option>, because <one-line reason>. Other options: <a>, <b>. Which do you want?`
-- **Best practice explanations.** Every best practice in the card and notebook uses: **rule** (one sentence) → **why** (plain words) → **strength** (how classic or debated, and whether it depends on chart type or task; use the strength words in [`best-practices.md`](best-practices.md)) → a final **`Sources:`** line (at most two **external** works copied from the **Source** column only). Never bury a citation only inside **Strength**. Copy authors, years, titles, and links **verbatim** from [`best-practices.md`](best-practices.md)—never recall DOIs from memory (omit a DOI if you cannot copy it from that file). Map topics to the right row (e.g. bar-end sample *n* → Wainer 2007 / Correll & Heer 2017; overlap stacks → row 6; direct text on marks → Tufte 1983 / Wilke 2019 row 12—not Cleveland & McGill for *n* labels). Never cite `best-practices.md`, `SKILL.md`, or the skill-step label as a source. The two-source cap covers **all** commentary on that point—no extra “Caveat” paragraphs with additional citations. Never show tag, rule number, or rule ID. Do not cite evident-charts prominently.
+- **Best practice explanations.** Every best practice in the card and notebook uses: **rule** (one sentence) → **why** (plain words) → **strength** (how classic or debated, and whether it depends on chart type or task; use the strength words in [`best-practices.md`](best-practices.md)) → a final **`Sources:`** line (at most two **external** works copied from the **Source** column only). Never bury a citation only inside **Strength**. Copy authors, years, titles, and links **verbatim** from [`best-practices.md`](best-practices.md)—never recall DOIs from memory (omit a DOI if you cannot copy it from that file). Map topics to the right row (e.g. bar-end sample *n* → Wainer 2007 / Correll & Heer 2017; overlap stacks → row 7; direct text on marks → Tufte 1983 / Wilke 2019 row 13—not Cleveland & McGill for *n* labels). Never cite `best-practices.md`, `SKILL.md`, or the skill-step label as a source. The two-source cap covers **all** commentary on that point—no extra “Caveat” paragraphs with additional citations. Never show tag, rule number, or rule ID. Do not cite evident-charts prominently.
+- **Correctness is not a best practice.** Only rows of the best-practices **table** get `Best practice:`, and always with a real strength (classic, well supported, single source, taste). Library behaviour and arithmetic (e.g. shares after a selection use the selection's total) come from [Correctness rules](best-practices.md#correctness-rules-not-best-practices) and are written `Correctness: <rule>. <why>.` with no strength and no `Sources:` line. Never write a `Best practice:` line whose strength is "not a best practice".
 - **Fractions and shares.** When you report a percent or share, state **numerator and denominator** in words (e.g. “12% = 1,200 rows with a tag / 10,000 rows in the table after filters”), not only the percent. Do not call a share “overall”, “country-wide”, or similar unless that **exact** row set is the denominator. Reference lines and baselines must be **labelled** on the chart or defined in the subtitle, with the same honest denominator.
-- **Do not re-ask settled choices.** If the user’s opening message already fixed explore vs communicate, audience, comparison, or teaching on/off, record it in Step 0 and do **not** ask again at 0c or later. Step 0 questions 2–4 and Step 13 still use **recommend, then ask** when not already answered.
-- **First render keeps approved layers.** On the first chart render (usually after step 5 or when scales land at step 8), include every encoding the user already chose (bar labels, reference lines, tooltips, …). Do not defer them to a later step without saying so on the card.
-- **Adapt questions to the intent** from step 0: a chart to explore asks different questions than a chart to communicate one point.
+- **Do not re-ask settled choices.** If the user’s opening message already fixed explore vs communicate, audience, comparison, or teaching on/off, record it in Step 1 and do **not** ask again at 1c or later. Step 1 questions 2–4 and Step 14 still use **recommend, then ask** when not already answered.
+- **First render keeps approved layers.** On the first chart render (usually after step 6 or when scales land at step 9), include every encoding the user already chose (bar labels, reference lines, tooltips, …). Do not defer them to a later step without saying so on the card.
+- **Adapt questions to the intent** from step 1: a chart to explore asks different questions than a chart to communicate one point.
 - **Smallest code.** Each step's notebook cells add only this step's change, with the user's field names.
 - **No invented facts.** Numbers, units, and field meanings come from the data or the user.
 - **Cleaning is a question first.** Any rule that changes which rows count or where they go (fold, drop, split, dedupe) is a question first, with the number of rows it affects and your recommendation. Do not write cleaning code for a rule the user has not answered.
 - **Verify interactions.** Do not say what a click, hover, or control does, or cannot do, until you have tried it: render that state with the param set, or click in a browser. Otherwise write **untested**. Check each state against earlier decisions (e.g. tooltip fields). If empty-map click clears a selection, verify it or note **untested** in the subtitle; if it does not, say **double-click to clear** (or equivalent) in the subtitle. Keep reference/rule lines from crossing category labels where it would hide them. **Layered sorted categories:** when layering marks that share a categorical axis (bars + text labels, highlight layers), use the **same** explicit `sort=` list on every layer—e.g. `order = df_chart["category"].tolist()` and `alt.Y("category:N", sort=order)` on a shared base—never `sort="-x"` on one layer and a different sort on another (avoids Vega-Lite unioned-domain sort warnings). **Opacity:** set conditional opacity on **one** layer only, not on both parent and child layers (otherwise dimmed states multiply, e.g. `0.25²`).
-- **Notebook from step 0.** Create the walk-through notebook on disk when step 0 intent is complete (before 0b). Append every decision there before you say that step is done—do not “record in chat” only.
+- **Notebook from step 1** (notebook contexts, see above). Create the walk-through notebook on disk when step 1 intent is complete (before 1b). Append every decision there before you say that step is done—do not “record in chat” only.
 - **Save the notebook.** Save to disk before saying a step is done.
 - **Run the notebook.** After adding a step’s cells, **execute them in the notebook kernel** with working directory = the notebook’s folder (same as JupyterLab default). Numbers you tell the user must come from that run, not from a separate shell one-liner. Do not call a step done until the new cells run without error. Prefer self-contained cells (pandas/polars + Altair + paths the user chose); avoid `import` from repo `scripts/` unless the setup cell ran and the user opted in.
 - **Count lines before run.** Before save or execute, count **non-blank** lines in each new code cell; if **>40**, split it before run. Profiling uses **one column per cell** (no `UNION ALL` across tag fields). Put **`display(...)` / `concat` / print** in its own cell when the compute cell would cross 40 lines.
 - **Evidence before story claims.** Never say a filter or bucket “does not change the story” (or similar) unless the notebook shows **before/after row counts** or a **before/after view** from the current kernel run for the encoding that matters.
-- **Best-practice sources only from the table.** Card and notebook **sources** come from the **Source** column in [`best-practices.md`](best-practices.md) only—never “step 11 small n in this skill”, `SKILL.md`, or the internal step label.
-- **No interaction by default.** After the chart is **static** (marks, encodings, scales—no `selection_*`, no bound `alt.param`, no `transform_filter` driven by a param), run [Phase 1 — Static to interactive](#phase-1--static-to-interactive) before any step 11 interaction code. Do not wire brushing, clicking, or dropdowns until the user answers that phase.
-- **Step 13 sources match the claim.** Each **States checked** row gets strength and a **`Sources:`** line only when they support **that specific** misread risk. If nothing in [`best-practices.md`](best-practices.md) applies, write **no source**—do not attach Tufte lie factor, Huff, or other unrelated citations.
-- **Plotted numbers are verbatim.** Before step 13 or [Phase 2](#phase-2--taking-a-step-back) chat, print a compact summary table of the final plotted dataframe (`df_chart` or equivalent) in the notebook. Copy every count, *n*, and share in step 13 and Phase 2 from that printed output only—never estimate or recall numbers from earlier unfiltered tables.
+- **Best-practice sources only from the table.** Card and notebook **sources** come from the **Source** column in [`best-practices.md`](best-practices.md) only—never “step 12 small n in this skill”, `SKILL.md`, or the internal step label.
+- **No interaction by default.** After the chart is **static** (marks, encodings, scales—no `selection_*`, no bound `alt.param`, no `transform_filter` driven by a param), run [Phase 1 — Static to interactive](#phase-1--static-to-interactive) before any step 12 interaction code. Do not wire brushing, clicking, or dropdowns until the user answers that phase.
+- **Step 14 sources match the claim.** Each **States checked** row gets strength and a **`Sources:`** line only when they support **that specific** misread risk. If nothing in [`best-practices.md`](best-practices.md) applies, write **no source**—do not attach Tufte lie factor, Huff, or other unrelated citations.
+- **Plotted numbers are verbatim.** Before step 14 or [Phase 2](#phase-2--taking-a-step-back) chat, print a compact summary table of the final plotted dataframe (`df_chart` or equivalent) in the notebook. Copy every count, *n*, and share in step 14 and Phase 2 from that printed output only—never estimate or recall numbers from earlier unfiltered tables.
 - **Derived labels on the working frame.** Row labels, top-*n* text, and share columns come from the **current plot table** (`df_work` or the filtered aggregate), not the raw export.
 - **Continue from an existing notebook.** When the target notebook already has data-loading or chart cells: **inspect** the cells yourself—do **not** rely on marker cells or tags (e.g. `STARTER_STATIC_DONE`); infer state from code and markdown. On the card, **summarize** what is there: data source and filters, each chart’s **mark and encodings**, and which skill **steps or phases** those cells already cover. **Recommend where to resume**, with a one-line reason, and **ask**. Do **not** change existing cells without an explicit yes; add new cells **after** the current ones unless the user agrees otherwise.
 
-## Step 0: intent
+## Step 1: define your goal (intent)
 
 Short, one question per turn, before anything else:
 
@@ -60,9 +62,9 @@ Short, one question per turn, before anything else:
 
 For items 2–4 when the user has not already answered in their opening message: **recommend one option, one-line reason, name alternatives, ask** (same card shape as Rules). Do not write the answers for the user. Keep them; later steps refer to them. If the user wants a longer intent session and an intent or chart-critique skill is installed, you may suggest it, then resume here.
 
-When step 0 is complete, **create the notebook file** (path the user picks or a default under their project), with a markdown **Step 0: intent** section listing their answers and the **setup** code cell from [Notebook](#notebook). Save before continuing to 0b.
+When step 1 is complete, **create the notebook file** (path the user picks or a default under their project), with a markdown **`## Step 1/14: define your goal`** section listing their answers and the **setup** code cell from [Notebook](#notebook). Save before continuing to 1b.
 
-## Step 0b: Altair version
+## Step 1b: Altair version
 
 Check the installed version before writing code:
 
@@ -76,11 +78,11 @@ installed = version("altair")
 - **Older, or not installed:** tell the user, and offer to update (for example `uv add "altair>=6.3"` or `pip install -U "altair>=6.3"`). Do not change their environment without a yes.
 - **The user keeps an older version:** follow it, and say once which snippets may differ.
 
-## Step 0c: teaching mode
+## Step 1c: teaching mode
 
-**Skip this block** when the user’s opening message already chose teaching on or off—record that in Step 0 intent and post the same line in **chat and the notebook**: `Step 0c skipped: teaching mode set in opening message`.
+**Skip this block** when the user’s opening message already chose teaching on or off—record that in Step 1 intent and post the same line in **chat and the notebook**: `Step 1c/14 skipped: teaching mode set in opening message`.
 
-After step 0b, ask once:
+After step 1b, ask once:
 
 > Do you want me to explain the Altair code as we go, with the chart re-drawn after each step? Or just make the decisions with you and show the finished chart at the end? **I recommend explaining**, since that is what this skill is for.
 
@@ -88,37 +90,37 @@ After step 0b, ask once:
 - The user can switch at any step ("teaching off" / "teaching on").
 - Say the active mode in one line on every step card.
 
-**Teaching on:** question, decision, best practice, Altair snippet on the card; full notebook markdown template; first chart render at step 5; re-render after steps 6–12.
+**Teaching on:** question, decision, best practice, Altair snippet on the card; full notebook markdown template; first chart render at step 6; re-render after steps 7–13.
 
-**Teaching off:** same questions, decisions, and best practices; card says `Code: notebook, step n` instead of a snippet; short notebook markdown (no Altair feature / How it works / Try); named code parts (`base`, `bars`, `pick`, `map_m`, …) with no renders until Finish (step 13 still renders each state to verify, but those renders stay out of the notebook).
+**Teaching off:** same questions, decisions, and best practices; card says `Code: notebook, Step <n>/14` instead of a snippet; short notebook markdown (no Altair feature / How it works / Try); named code parts (`base`, `bars`, `pick`, `map_m`, …) with no renders until Finish (step 14 still renders each state to verify, but those renders stay out of the notebook).
 
 **Mid-switch:** off → on: add full template and a render from the next step; offer to backfill earlier steps. on → off: stop rendering; keep what is already in the notebook.
 
 ## Grammar of Graphics (teaching mode on)
 
-Before grammar step 1, add one short notebook markdown section (and a one-paragraph recap on the step 1 card the first time). Use the same four-part explanation as best practices (here the **rule** is the concept).
+Before grammar step 2, add one short notebook markdown section (and a one-paragraph recap on the step 2 card the first time). Use the same four-part explanation as best practices (here the **rule** is the concept).
 
 **Layered grammar (what you are building each step):**
 
 - **Rule:** A chart is built in layers. Data is your DataFrame at the grain you plot. Transforms (aggregate, bin, calculate) work like a pandas groupby but inside the chart. A mark is the shape drawn: bar, point, line. Encodings say which column drives x, y, colour or size; ggplot calls them aesthetic mappings. Position adjustment is stacking or dodging. Scales turn values into pixels or colours, and axes and legends are their guides. The coordinate system is Cartesian or a map projection. Facets draw one panel per group. Composition layers or places views side by side. Vega-Lite adds selections, called **params** since Vega-Lite 5, for interaction.
 - **Why:** Naming the layer stops you from mixing “colour palette” with “grain of the table.” Each skill step adds one layer so the spec stays readable.
-- **Strength:** Not a best practice: a framework for describing what a chart is made of (Wilkinson’s grammar, which Wickham’s layered version builds on).
+- **Kind:** Teaching concept, not a best practice: a framework for describing what a chart is made of (Wilkinson’s grammar, which Wickham’s layered version builds on).
 - **Sources:** Wilkinson 2005, *The Grammar of Graphics*, 2nd ed., Springer, [doi:10.1007/0-387-28695-0](https://doi.org/10.1007/0-387-28695-0); Wickham 2010, “A Layered Grammar of Graphics”, *JCGS*, [doi:10.1198/jcgs.2009.07098](https://doi.org/10.1198/jcgs.2009.07098).
 
 **Altair / Vega-Lite (how this skill implements it):**
 
 - **Rule:** Altair builds a Vega-Lite JSON spec; Vega-Lite is a declarative grammar of interactive graphics—marks, encodings, scales, composition, and params in one spec.
 - **Why:** The notebook follows spec structure, not arbitrary script order; `to_dict()` is the map of what each step added.
-- **Strength:** Not a best practice: how the library works (one paper). Satyanarayan et al. 2017 call interactive state **selections**; [Vega-Lite 5 parameter docs](https://vega.github.io/vega-lite/docs/parameter.html) use **params** (what Altair 6.3 targets).
+- **Kind:** Teaching concept, not a best practice: how the library works (one paper). Satyanarayan et al. 2017 call interactive state **selections**; [Vega-Lite 5 parameter docs](https://vega.github.io/vega-lite/docs/parameter.html) use **params** (what Altair 6.3 targets).
 - **Sources:** Satyanarayan, Moritz, Wongsuphasawat & Heer 2017, “Vega-Lite: A Grammar of Interactive Graphics”, *IEEE TVCG* 23(1):341–350, [doi:10.1109/TVCG.2016.2599030](https://doi.org/10.1109/TVCG.2016.2599030).
 
 Put **Grammar component:** in every notebook template using the **Fixed step order** table below (that column is the only vocabulary).
 
-Teaching off: skip this **Grammar of Graphics** section after step 0c; still record **Grammar component:** from the Fixed step order table in each step section.
+Teaching off: skip this **Grammar of Graphics** section after step 1c; still record **Grammar component:** from the Fixed step order table in each step section.
 
-## Data preparation (before grammar step 1)
+## Data preparation (before grammar step 2)
 
-Run this **dialogue phase** after intent (step 0), Altair version (step 0b), and teaching mode (step 0c), **before** grammar step 1, whenever the loaded table is not yet clean enough to plot.
+Run this **dialogue phase** after intent (step 1), Altair version (step 1b), and teaching mode (step 1c), **before** grammar step 2, whenever the loaded table is not yet clean enough to plot.
 
 **Goal:** every transform is an explicit user decision. Nothing silent: no hidden filters, no implied geography, no dropped rows without counts.
 
@@ -204,45 +206,45 @@ After value tables exist for a category column, **recommend then ask** what to d
 6. **Missing & ambiguous values** — For each encoded field (especially category columns): keep, drop, map to a bucket, or separate facet? Tie back to the **value profile** table. User chooses (**cleaning is a question first**).
 7. **Record** — **Required** markdown decision block in the notebook whenever a cleaning rule was applied: columns used, each filter with before/after row counts, missing policy, geography resolution, and **decided by: user** per rule.
 
-Stop when the user says the table is ready, or when you can state the working frame in one line. Then enter **grammar step 1**.
+Stop when the user says the table is ready, or when you can state the working frame in one line. Then enter **grammar step 2**.
 
 If the user skips prep with acknowledged gaps, note those gaps once and still ask before any filter in later steps.
 
 ## Fixed step order
 
-After data preparation when needed, go through the steps in this order **without jumping ahead** (e.g. do not run encodings before mark, scales before field details, or step 11 before step 7–8). Skip a step only when it does not apply or the user says so—in chat **and** in the notebook as one line (`Step 10 skipped: not a map`). With several views, steps 4–11 run **once per view** in order; say which view you are on; use one notebook heading per step per view (e.g. `## Step 4 (view B): mark`), never two headings for the same step **and** view.
+After data preparation when needed, go through the steps in this order **without jumping ahead** (e.g. do not run encodings before mark, scales before field details, or step 12 before step 8–9). Skip a step only when it does not apply or the user says so—in chat **and** in the notebook as one line (`Step 11/14 skipped: not a map`). With several views, steps 5–12 run **once per view** in order; say which view you are on; use one notebook heading per step per view (e.g. `## Step 5/14 (view B): mark`), never two headings for the same step **and** view.
 
 | # | Step | Grammar component | Question to adapt |
 | --- | --- | --- | --- |
-| 1 | Data | Data — table at plot grain | Which dataset: a variable already loaded, a file path, or a URL? Which columns matter? Then inspect and report. Show the **candidate-column table** and **value profiles** from data prep (including placeholders), or build them now if prep was skipped (if skipped, **ask dataframe library before any import**, same as data prep item 0). If library was chosen in prep, record **Your choice** only. **Cache:** recommend DuckDB, cleaned parquet, `joblib.Memory`, `functools.cache`, or none; ask **before** cache read/write code. **Cache rules:** (1) **write is its own cell** after the user approves that aggregate; (2) **each path is written once**; (3) filtered table → new filename or no cache; (4) never filter + write + `head()` in one cell; (5) session parquets under **`tables/notebooks/.session_cache/`** (gitignored)—**not** beside the `.ipynb` under `notebooks/`. |
-| 2 | Summaries | Statistical transformation | For each field: show each value, a distribution, counts, or means/medians? Which bin size or time unit? Any filter? Computed before the chart or in the spec? **Worked measure example:** if the measure is not a plain count, add a 2–3 row numeric worked example in the notebook and a one-line definition on the chart. |
-| 3 | Views | Composition — view plan | One view or several? If several: which fields go in which view, and how are the views connected? |
-| 4 | Mark | Geometric object (mark) | Which shape lets the reader make the comparison from step 0? |
-| 5 | Encodings | Aesthetic mappings — channels | For each field in this view, which channel: x, y, colour, size, shape, opacity, tooltip, or none? Which comparison goes on position? |
-| 6 | Overlap | Position adjustment | **Recommend** stack vs dodge vs transparency first, then ask: do marks overlap or stack? Stack, normalize, dodge, or transparency? |
-| 7 | Field details | Aesthetic mappings — types, sort, format | Types are inferred from the data; confirm them. Natural order? Precision and units? Time unit? Codes posing as numbers? |
-| 8 | Scales and guides | Scales and guides | Domain, zero, colour scheme? Which axes and legends does the reader need? |
-| 9 | Small multiples | Facet | Would one panel per group make the comparison easier, or repeat it? |
-| 10 | Projection (maps only) | Coordinate system (projection) | Which projection, and does it distort what the reader compares? |
-| 11 | Wiring the views | Composition and interaction (params, linking) | **Only after [Phase 1](#phase-1--static-to-interactive) approval** (or explicit “add no interaction”): layer, concatenate, or link with a selection? Shared or independent scales? What should a brush or click change in the other views? One new param or link per turn; tooltips for interaction get their own cell. |
-| 12 | Text | Guides and annotation | What should the title say, given step 0? Units on axes? Data source? (Exploration titles: ask; no sourced rule.) |
-| 13 | Check | Whole spec — integrity check | How could a careless reader misread this chart? Include the **States checked** list — each selection and control, how verified or **untested**. |
+| 2 | Data | Data — table at plot grain | Which dataset: a variable already loaded, a file path, or a URL? Which columns matter? Then inspect and report. Show the **candidate-column table** and **value profiles** from data prep (including placeholders), or build them now if prep was skipped (if skipped, **ask dataframe library before any import**, same as data prep item 0). If library was chosen in prep, record **Your choice** only. **Cache:** recommend DuckDB, cleaned parquet, `joblib.Memory`, `functools.cache`, or none; ask **before** cache read/write code. **Cache rules:** (1) **write is its own cell** after the user approves that aggregate; (2) **each path is written once**; (3) filtered table → new filename or no cache; (4) never filter + write + `head()` in one cell; (5) session parquets under **`tables/notebooks/.session_cache/`** (gitignored)—**not** beside the `.ipynb` under `notebooks/`. |
+| 3 | Summaries | Statistical transformation | For each field: show each value, a distribution, counts, or means/medians? Which bin size or time unit? Any filter? Computed before the chart or in the spec? **Worked measure example:** if the measure is not a plain count, add a 2–3 row numeric worked example in the notebook and a one-line definition on the chart. |
+| 4 | Views | Composition — view plan | One view or several? If several: which fields go in which view, and how are the views connected? |
+| 5 | Mark | Geometric object (mark) | Which shape lets the reader make the comparison from step 1? |
+| 6 | Encodings | Aesthetic mappings — channels | For each field in this view, which channel: x, y, colour, size, shape, opacity, tooltip, or none? Which comparison goes on position? |
+| 7 | Overlap | Position adjustment | **Recommend** stack vs dodge vs transparency first, then ask: do marks overlap or stack? Stack, normalize, dodge, or transparency? |
+| 8 | Field details | Aesthetic mappings — types, sort, format | Types are inferred from the data; confirm them. Natural order? Precision and units? Time unit? Codes posing as numbers? |
+| 9 | Scales and guides | Scales and guides | Domain, zero, colour scheme? Which axes and legends does the reader need? |
+| 10 | Small multiples | Facet | Would one panel per group make the comparison easier, or repeat it? |
+| 11 | Projection (maps only) | Coordinate system (projection) | Which projection, and does it distort what the reader compares? |
+| 12 | Wiring the views | Composition and interaction (params, linking) | **Only after [Phase 1](#phase-1--static-to-interactive) approval** (or explicit “add no interaction”): layer, concatenate, or link with a selection? Shared or independent scales? What should a brush or click change in the other views? One new param or link per turn; tooltips for interaction get their own cell. |
+| 13 | Text | Guides and annotation | What should the title say, given step 1? Units on axes? Data source? (Exploration titles: ask; no sourced rule.) |
+| 14 | Check | Whole spec — integrity check | How could a careless reader misread this chart? Include the **States checked** list — each selection and control, how verified or **untested**. |
 
 Grammar component names in this table are the only labels for templates, Finish, and `best-practices.md` step rows. Wickham (2010) and Satyanarayan et al. 2017 back the layered grammar; Vega-Lite 5 **params** (Altair 6.3) supersede the 2017 paper’s **selections** naming.
 
 ## After the first static chart
 
-**Checkpoint:** The **first static chart** is the earliest render with the chosen mark, encodings, and scales, and **no** `add_params`, `selection_*`, or selection-driven `transform_filter`. Teaching on: usually after step 8 (or step 5 if no further scale/legend work). **Pause** before step 11 code until Phase 1 is resolved.
+**Checkpoint:** The **first static chart** is the earliest render with the chosen mark, encodings, and scales, and **no** `add_params`, `selection_*`, or selection-driven `transform_filter`. Teaching on: usually after step 9 (or step 6 if no further scale/legend work). **Pause** before step 12 code until Phase 1 is resolved.
 
 ### Phase 1 — Static to interactive
 
-**Purpose:** Decide whether interaction earns its place for the step 0 comparison—not every chart needs it.
+**Purpose:** Decide whether interaction earns its place for the step 1 comparison—not every chart needs it.
 
 1. State what the **static** chart already shows (one line).
 2. Name **at most two** interaction patterns that could help: interval brush, point click (`alt.selection_point`), bound `alt.param` (dropdown), layer/concat link (`|` or `&`), highlight-only opacity (`alt.when`), richer **tooltips** (only if the reader task needs detail on hover).
-3. **Recommend one** interaction, one-line **why** it fits step 0, name alternatives, **ask**. Wait.
-4. If the user declines interaction: record **Your choice: static only (no step 11 interaction)** in the notebook; skip step 11 interaction cells; continue step 12–13 on the static spec. That single outcome replaces offering separate “no interaction” and “static only” paths.
-5. If the user accepts: step 11 adds **one** interaction at a time—`add_params` in one cell, `transform_filter` or `alt.when` in the next; linked views in separate cells; verify each state in step 13.
+3. **Recommend one** interaction, one-line **why** it fits step 1, name alternatives, **ask**. Wait.
+4. If the user declines interaction: record **Your choice: static only (no step 12 interaction)** in the notebook; skip step 12 interaction cells; continue step 13–14 on the static spec. That single outcome replaces offering separate “no interaction” and “static only” paths.
+5. If the user accepts: step 12 adds **one** interaction at a time—`add_params` in one cell, `transform_filter` or `alt.when` in the next; linked views in separate cells; verify each state in step 14.
 
 **Best practice on the card (when recommending):** use wiring rows from [`best-practices.md`](best-practices.md) (e.g. Becker & Cleveland 1987 for brush; Shneiderman 1996 for overview-first)—**not** the internal step label.
 
@@ -279,12 +281,12 @@ bars = alt.Chart(df).mark_bar().encode(x="sum(value):Q", y="category:N").transfo
 
 ### Phase 2 — Taking a step back
 
-**When:** After step 13, or after a static-only finish.
+**When:** After step 14, or after a static-only finish.
 
 1. Summarize **insights from the data** (plain language). Counts and shares must match the **printed final plotted dataframe summary** in the notebook—never earlier tables.
 2. Ask how the chart should **communicate** those insights: title stating the finding, annotation, emphasis (which channel carries the message), **declutter** (drop encodings that distract), **scale honesty** (zero bar baseline, fixed colour domain, show *n* where groups are small—sources from **Source** column only).
 3. **Recommend** one improvement at a time; **ask** before changing the spec.
-4. If a chart-critique skill is installed, **offer an explicit hand-off**: `@grill-my-chart` with step 0 intent and the current chart path or spec—do not critique in this skill (see the grill-my-chart skill, **Hand-off after grilling**, when grilling finishes).
+4. If a chart-critique skill is installed, **offer an explicit hand-off**: `@grill-my-chart` with step 1 intent and the current chart path or spec—do not critique in this skill (see the grill-my-chart skill, **Hand-off after grilling**, when grilling finishes).
 
 Record Phase 2 answers in markdown (`## Taking a step back`) even when the user keeps the chart unchanged.
 
@@ -294,22 +296,22 @@ The first time each concept appears, add up to four lines under **How it works**
 
 | Concept | First comes up | What to explain the first time | Docs |
 | --- | --- | --- | --- |
-| How Altair works | step 1 | Altair writes a JSON spec. Vega-Lite draws it in the browser, with the data embedded, hence the 5,000-row limit. `to_dict()` shows the spec. | [Altair data guide](https://altair-viz.github.io/user_guide/data.html) |
-| Grain and tidy data | steps 1–2 | The grain is what one row stands for: one mark, or one unit per filter value. Pre-aggregating picks a grain, not a reshuffle of tidy vs wide. | [Altair data guide](https://altair-viz.github.io/user_guide/data.html) |
-| Marks | step 4 | A mark is the shape drawn. Fixed properties sit on the mark; data-driven ones are encodings. | [marks](https://altair-viz.github.io/user_guide/marks/index.html) |
-| Encodings, channels, types | steps 5, 7 | Each channel maps to a field. Type (`:Q`, `:O`, `:N`, `:T`) picks scale and legend. Shorthand like `"sum(x):Q"` aggregates in the spec. | [encodings](https://altair-viz.github.io/user_guide/encodings/index.html), [type](https://vega.github.io/vega-lite/docs/type.html) |
-| Transforms | step 2, again at 11 | Order: filter, then aggregate or joinaggregate, then calculate. Spec vs dataframe is a choice: recommend in-spec when a selection must change it; ask. | [transforms](https://altair-viz.github.io/user_guide/transform/index.html) |
-| Scales, domains, legends | step 8 | Scale type, domain, colour scheme, `reverse`. Fixed domain vs refit after filtering. Legend is the scale's guide. | [scale](https://vega.github.io/vega-lite/docs/scale.html) |
-| Params and selections | step 11 | Point vs interval selections, `fields`. Selection as condition in `when` and `transform_filter`. `bind` → widget. Clearing and toggling. | [parameter](https://vega.github.io/vega-lite/docs/parameter.html), [selection](https://vega.github.io/vega-lite/docs/selection.html), [bind](https://vega.github.io/vega-lite/docs/bind.html) |
-| Composition | step 3 (plan), 11 | `+` layers with shared scales by default; `\|` and `&` place views; `resolve_scale` splits scales. | [compound charts](https://altair-viz.github.io/user_guide/compound_charts.html), [scale resolution](https://altair-viz.github.io/user_guide/scale_resolve.html) |
+| How Altair works | step 2 | Altair writes a JSON spec. Vega-Lite draws it in the browser, with the data embedded, hence the 5,000-row limit. `to_dict()` shows the spec. | [Altair data guide](https://altair-viz.github.io/user_guide/data.html) |
+| Grain and tidy data | steps 2–3 | The grain is what one row stands for: one mark, or one unit per filter value. Pre-aggregating picks a grain, not a reshuffle of tidy vs wide. | [Altair data guide](https://altair-viz.github.io/user_guide/data.html) |
+| Marks | step 5 | A mark is the shape drawn. Fixed properties sit on the mark; data-driven ones are encodings. | [marks](https://altair-viz.github.io/user_guide/marks/index.html) |
+| Encodings, channels, types | steps 6, 8 | Each channel maps to a field. Type (`:Q`, `:O`, `:N`, `:T`) picks scale and legend. Shorthand like `"sum(x):Q"` aggregates in the spec. | [encodings](https://altair-viz.github.io/user_guide/encodings/index.html), [type](https://vega.github.io/vega-lite/docs/type.html) |
+| Transforms | step 3, again at 12 | Order: filter, then aggregate or joinaggregate, then calculate. Spec vs dataframe is a choice: recommend in-spec when a selection must change it; ask. | [transforms](https://altair-viz.github.io/user_guide/transform/index.html) |
+| Scales, domains, legends | step 9 | Scale type, domain, colour scheme, `reverse`. Fixed domain vs refit after filtering. Legend is the scale's guide. | [scale](https://vega.github.io/vega-lite/docs/scale.html) |
+| Params and selections | step 12 | Point vs interval selections, `fields`. Selection as condition in `when` and `transform_filter`. `bind` → widget. Clearing and toggling. | [parameter](https://vega.github.io/vega-lite/docs/parameter.html), [selection](https://vega.github.io/vega-lite/docs/selection.html), [bind](https://vega.github.io/vega-lite/docs/bind.html) |
+| Composition | step 4 (plan), 11 | `+` layers with shared scales by default; `\|` and `&` place views; `resolve_scale` splits scales. | [compound charts](https://altair-viz.github.io/user_guide/compound_charts.html), [scale resolution](https://altair-viz.github.io/user_guide/scale_resolve.html) |
 
 Workarounds (`to_dict()`/`from_dict()` to share views, `labelExpr` to switch a scale, etc.) get their own **How it works**: what Altair cannot do directly and why the workaround is safe. Teaching off: one line only if it changes what the reader sees.
 
 ## Notebook
 
-Write the walk-through as a notebook, **one section per step**. The file must exist from **step 0** onward.
+Write the walk-through as a notebook, **one section per step**. The file must exist from **step 1** onward.
 
-**Setup cell (once, after step 0):**
+**Setup cell (once, after step 1):**
 
 ```python setup
 from pathlib import Path
@@ -339,7 +341,7 @@ Each section starts with a markdown cell from the template for the current mode.
 - **Hard cap: 40 lines per code cell** (fewer is better), including **data prep** profiling. Candidate profiling: **one column per cell** (see data prep layout)—not one union query for all tag fields.
 - **Before run:** count lines in each new code cell; if **>40**, split before save or execute.
 
-Before you say a step is done: **save**, **run the new cells in the notebook kernel** (cwd = notebook folder), and fix errors. Keep the chat card short and point to `## Step n`.
+Before you say a step is done: **save**, **run the new cells in the notebook kernel** (cwd = notebook folder), and fix errors. Keep the chat card short and point to `## Step <n>/14: <title>`.
 
 Cache write pattern (aggregate approved; filter in a later cell; paths under gitignored cache dir):
 
@@ -355,9 +357,10 @@ df_agg.to_parquet(cache_dir / "working_agg.parquet")
 **Template, teaching on** (markdown before code):
 
 ```text
-## Step <n>: <step> (view <name>)
+## Step <n>/14: <step> (view <name>)
 **Grammar component:** <copy the Grammar component column from Fixed step order for step n>
 **Best practice:** <rule>. <why>. <strength: classic / well supported / single source / taste, and where it applies>.
+**Correctness:** <only for a correctness rule, instead of Best practice and Sources: rule. why.>
 **Sources:** <≤2 works copied verbatim from best-practices.md Source column>
 **Your choice:** <the user's decision, in their words>
 **Altair feature:** <API name(s)> → <Vega-Lite concept, with a docs link>
@@ -369,10 +372,11 @@ df_agg.to_parquet(cache_dir / "working_agg.parquet")
 **Template, teaching off:**
 
 ```text
-## Step <n>: <step> (view <name>)
+## Step <n>/14: <step> (view <name>)
 **Grammar component:** <copy the Grammar component column from Fixed step order for step n>
 **Best practice:** <rule>. <why>. <strength>.
 **Sources:** <same as teaching on>
+**Correctness:** <only for a correctness rule, instead of Best practice and Sources>
 **Your choice:** <the user's decision, in their words>
 **This cell builds:** <named part, e.g. "the colour scale of map M">
 ```
@@ -386,22 +390,23 @@ After the user answers, reply in this shape. One line: `Mode: teaching on` or `M
 **Teaching on:**
 
 ```text
-**Step <n>: <step>** (view: <name>, if several)
+**Step <n>/14: <step>** (view: <name>, if several)
 Mode: teaching on
 <Recommend/ask lines if this step has a new choice>
-Best practice: <rule>. <why>. <strength>.
+Best practice: <rule>. <why>. <strength: classic / well supported / single source / taste>.
 Sources: <≤2 works copied verbatim from best-practices.md Source column>
+(or, for a correctness rule, one line instead of the two above) Correctness: <rule>. <why>.
 Your choice: <user's decision; or one follow-up if against a classic/well supported rule>
 Altair: <smallest snippet with the user's field names>
-Notebook: ## Step <n> — <what changed>
-Next: Step <n+1>, <step>. Ready?
+Notebook: ## Step <n>/14: <step> (<what changed>)
+Next: Step <n+1>/14: <step>. Ready?
 ```
 
 **Teaching off:** same, but no Altair block; instead `Code: notebook, step <n>`.
 
-For step 1, the card also lists what you found in the data, the **candidate-column table**, and **top category values / placeholders** before any column is chosen.
+For step 2, the card also lists what you found in the data, the **candidate-column table**, and **top category values / placeholders** before any column is chosen.
 
-For step 13, **recommend** the highest-risk misread you see (one line, why), then ask what to check; include the **States checked** list with per-row sources or **no source** as above.
+For step 14, **recommend** the highest-risk misread you see (one line, why), then ask what to check; include the **States checked** list with per-row sources or **no source** as above.
 
 ## Snippets by step
 
@@ -427,7 +432,7 @@ summary = {
 ```python chart
 import altair as alt
 
-base = alt.Chart(df)  # data only; the mark comes in step 4
+base = alt.Chart(df)  # data only; the mark comes in step 5
 url_chart = alt.Chart(url).mark_point().encode(x="value:Q", y="n:Q")  # data stays at the URL
 # More than 5,000 rows in the spec: alt.data_transformers.enable("vegafusion")
 ```
@@ -600,7 +605,7 @@ dropdown = alt.Chart(df).mark_bar().encode(x="value:Q", y="category:N").add_para
 ).transform_filter(alt.datum.group == choice)
 ```
 
-**Filtered population** — Altair demo for the **11. Wiring** rows *recompute*, *scales across filter states*, *small n*, *class breaks*, and *minimum n for refitting* in [`best-practices.md`](best-practices.md):
+**Filtered population** — Altair demo for the **12. Wiring** rows *scales across filter states*, *small n*, *class breaks*, and *minimum n for refitting*, and the step 12 *recompute* correctness rule, in [`best-practices.md`](best-practices.md):
 
 - **Share on position:** bar length is `share` within the brushed selection; colour tiers are secondary (*scales across filter states*).
 - **Subset minimum and tiers:** no colour refit and global \[0, 1\] tier breaks below `MIN_SUBSET_N`; min–max rescale within the selection at or above; banner states which mode (*minimum n for refitting* — author design).
@@ -608,7 +613,7 @@ dropdown = alt.Chart(df).mark_bar().encode(x="value:Q", y="category:N").add_para
 - **Labels:** live subset *n* and both thresholds appear in the banner text (thresholds as minimums).
 
 ```python chart
-# Filtered population (11. Wiring rows in best-practices.md): overview holds the brush; detail filters on it only.
+# Filtered population (12. Wiring rows in best-practices.md): overview holds the brush; detail filters on it only.
 MIN_SUBSET_N = 4
 MIN_UNIT_N = 2
 
@@ -718,14 +723,14 @@ spec = chart.to_dict()  # read the Vega-Lite spec: types, transforms, scales, pa
 
 ## Finish
 
-After step 13, run **[Phase 2 — Taking a step back](#phase-2--taking-a-step-back)** before closing.
+After step 14, run **[Phase 2 — Taking a step back](#phase-2--taking-a-step-back)** before closing.
 
 **Teaching on:**
 
-- Walk through the final spec using the **Grammar component** values from the [Fixed step order](#fixed-step-order) table, in step order 1→13 (skip steps that do not apply). Under each heading, note which view owns it and link to `## Step n`. Mention workarounds once under the component they belong to.
+- Walk through the final spec using the **Grammar component** values from the [Fixed step order](#fixed-step-order) table, in step order 2→14 (skip steps that do not apply). Under each heading, note which view owns it and link to `## Step n`. Mention workarounds once under the component they belong to.
 - Render the final chart.
 - Recap decisions with their best practices. No new judgments.
-- Complete Phase 2; offer **`@grill-my-chart`** when installed (step 0 intent + chart path). Do not critique yourself.
+- Complete Phase 2; offer **`@grill-my-chart`** when installed (step 1 intent + chart path). Do not critique yourself.
 
 **Teaching off:**
 

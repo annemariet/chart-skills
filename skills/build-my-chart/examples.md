@@ -13,7 +13,7 @@ All examples use the same made-up table. Field names are generic placeholders, n
 
 `level` is ordered: `low` < `mid` < `high`.
 
-## Step 0 answers (short)
+## Step 1 answers (short)
 
 Used for both walkthroughs below:
 
@@ -22,12 +22,12 @@ Used for both walkthroughs below:
 3. A teammate in a weekly review.
 4. Explore: compare positions across `category`. Communicate: share of total `value` by `level` within each `category`.
 
-## Filled notebook template — step 5 (teaching on)
+## Filled notebook template — step 6 (teaching on)
 
 Synthetic two-view session; view **scatter**.
 
 ```text
-## Step 5: Encodings (view scatter)
+## Step 6/14: Encodings (view scatter)
 **Grammar component:** Aesthetic mappings — channels
 **Best practice:** Put the most important comparison on position along a common scale. People read position on a shared axis more accurately than other channels. One of the oldest rules in dataviz, and it holds when the task is magnitude comparison. Cleveland & McGill 1984, [doi:10.1080/01621459.1984.10478080](https://doi.org/10.1080/01621459.1984.10478080); Mackinlay 1986, [doi:10.1145/22949.22950](https://doi.org/10.1145/22949.22950).
 **Your choice:** Compare `value` vs `n` with points; `category` on colour only.
@@ -37,12 +37,12 @@ Synthetic two-view session; view **scatter**.
 **Try:** Remove `color` and see whether you can still read `category`.
 ```
 
-## Filled notebook template — step 11 (teaching on)
+## Filled notebook template — step 12 (teaching on)
 
 Linked brush + click; map-style view **M** omitted here for brevity — same pattern as category filter below.
 
 ```text
-## Step 11: Wiring the views (view scatter + bars)
+## Step 12/14: Wiring the views (view scatter + bars)
 **Grammar component:** Composition and interaction (params, linking)
 **Best practice:** Keep colour scales consistent across views and filter states, or make refitting visible. If colours refit silently, two states look comparable when they are not. Most guides agree, but it depends on the reader's task. Qu & Hullman 2018, [doi:10.1109/TVCG.2017.2744198](https://doi.org/10.1109/TVCG.2017.2744198); Brewer & Pickle 2002, [doi:10.1111/1467-8306.00310](https://doi.org/10.1111/1467-8306.00310).
 **Your choice:** Brush on `value` in the scatter filters bar totals; fixed colour domain for `category` in both views.
@@ -52,10 +52,10 @@ Linked brush + click; map-style view **M** omitted here for brevity — same pat
 **Try:** Add `resolve_scale(color="independent")` on the compound chart and watch legends diverge.
 ```
 
-Example when a **click recomputes shares** (filter before joinaggregate), aligned with proposal step 11:
+Example when a **click recomputes shares** (filter before joinaggregate), aligned with proposal step 12:
 
 ```text
-## Step 11: Wiring the views (view bars → filtered shares)
+## Step 12/14: Wiring the views (view bars → filtered shares)
 **Grammar component:** Composition and interaction (params, linking)
 **Best practice:** When a click changes which rows count, keep colour scales consistent across filter states or say on the chart whether colours rescale. If the scale refits silently, two selections look comparable when they aren't. Most guides agree, but it depends on the reader's task: refit to compare within one category vs fixed scale to compare categories. Qu & Hullman 2018, [doi:10.1109/TVCG.2017.2744198](https://doi.org/10.1109/TVCG.2017.2744198); Brewer & Pickle 2002, [doi:10.1111/1467-8306.00310](https://doi.org/10.1111/1467-8306.00310).
 **Your choice:** Clicking a category recomputes map shares for that selection only; chart note says colours rescale with the selection. Recompute shares after the filter (shares must use the filtered total).
@@ -67,62 +67,62 @@ Example when a **click recomputes shares** (filter before joinaggregate), aligne
 
 ## Walkthrough A — one view, communicate (normalized stack)
 
-High-level path through steps 0–13; one question per turn in a real session.
+High-level path through steps 1–14; one question per turn in a real session.
 
 | Step | Sample question | Sample user answer |
 | --- | --- | --- |
-| 0 | What is the chart for? | Communicate one point. |
-| 0b | (version check) | Keep Altair 6.3. |
-| 0c | Teaching mode? | Teaching on (default). |
-| 1 | Which dataset and columns? | Loaded `df`; use all five columns. |
-| 2 | Counts or shares? | Sum `value` by `category` and `level`; show **share** within `category`. |
-| 3 | One view or several? | One view. |
-| 4 | Which mark? | Horizontal bars. |
-| 5 | Encodings? | `y=category`, `x=value`, `color=level`. |
-| 6 | Stack? | **Normalize** to 100% within `category`. |
-| 7 | Field order? | `level` as ordered (`LEVEL_ORDER`). |
-| 8 | Scales? | Fixed colour domain for `level`; percent axis. |
-| 9 | Facet? | No. |
-| 10 | Map? | Skipped. |
-| 11 | Wiring? | N/A (one view). |
-| 12 | Title? | "Share of value by level within category." |
-| 13 | Misread risk? | Reader might think bar length is absolute value, not share. |
+| 1 | What is the chart for? | Communicate one point. |
+| 1b | (version check) | Keep Altair 6.3. |
+| 1c | Teaching mode? | Teaching on (default). |
+| 2 | Which dataset and columns? | Loaded `df`; use all five columns. |
+| 3 | Counts or shares? | Sum `value` by `category` and `level`; show **share** within `category`. |
+| 4 | One view or several? | One view. |
+| 5 | Which mark? | Horizontal bars. |
+| 6 | Encodings? | `y=category`, `x=value`, `color=level`. |
+| 7 | Stack? | **Normalize** to 100% within `category`. |
+| 8 | Field order? | `level` as ordered (`LEVEL_ORDER`). |
+| 9 | Scales? | Fixed colour domain for `level`; percent axis. |
+| 10 | Facet? | No. |
+| 11 | Map? | Skipped. |
+| 12 | Wiring? | N/A (one view). |
+| 13 | Title? | "Share of value by level within category." |
+| 14 | Misread risk? | Reader might think bar length is absolute value, not share. |
 
-### Step card example (step 6, teaching on)
+### Step card example (step 7, teaching on)
 
 ```text
-**Step 6: Overlap** (view: main)
+**Step 7/14: Overlap** (view: main)
 Mode: teaching on
 Best practice: In a stack, only the segment on the baseline compares on a common scale. Other segments float, so readers compare unaligned lengths. Most guides agree, but no stack type always wins. Cleveland & McGill 1984, [doi:10.1080/01621459.1984.10478080](https://doi.org/10.1080/01621459.1984.10478080); Wilke 2019, ch. 10, [online](https://clauswilke.com/dataviz/visualizing-proportions.html).
 Your choice: Normalize to 100% within each category so readers compare shares, not raw totals.
 Altair: stacked = alt.Chart(df).mark_bar().encode(x=alt.X("value:Q", stack="normalize", axis=alt.Axis(format="%")), y="category:N", color="level:O")
-Notebook: ## Step 6 — normalized stack
-Next: Step 7, Field details. Ready?
+Notebook: ## Step 7/14: Overlap (normalized stack)
+Next: Step 8/14: Field details. Ready?
 ```
 
 ## Walkthrough B — two views, explore (linked brush)
 
-### Views plan (step 3)
+### Views plan (step 4)
 
 - **View scatter:** `value` on x, `n` on y, points coloured by `category`.
 - **View bars:** total `value` by `category` (sum).
 - **Link:** interval brush on x in the scatter filters the bar view.
 
-### Step card example (step 11, teaching on)
+### Step card example (step 12, teaching on)
 
 ```text
-**Step 11: Wiring the views** (view: scatter + bars)
+**Step 12/14: Wiring the views** (view: scatter + bars)
 Mode: teaching on
 Best practice: Brushing selects items in one view and highlights or filters the same items in others. One paper introduced it, for linked scatterplots. Becker & Cleveland 1987, [doi:10.1080/00401706.1987.10488204](https://doi.org/10.1080/00401706.1987.10488204).
 Your choice: Brush on x in the scatter; bar totals update for the brushed value range.
-Altair: (brush + points & filtered_bars — see SKILL.md step 11 snippet)
-Notebook: ## Step 11 — linked brush
-Next: Step 12, Text. Ready?
+Altair: (brush + points & filtered_bars — see SKILL.md step 12 snippet)
+Notebook: ## Step 12/14: Wiring the views (linked brush)
+Next: Step 13/14: Text. Ready?
 ```
 
-## Maps (step 10 only)
+## Maps (step 11 only)
 
-If the user later adds a one-feature GeoJSON as `shapes`, step 10 uses the projection snippet in `SKILL.md`. The synthetic table above is not required for that step.
+If the user later adds a one-feature GeoJSON as `shapes`, step 11 uses the projection snippet in `SKILL.md`. The synthetic table above is not required for that step.
 
 ## Finish
 
