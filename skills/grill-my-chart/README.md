@@ -2,7 +2,7 @@
 
 Plain Markdown skill for **Socratic chart critique** on **any** Altair chart. Primary home: [`skills/grill-my-chart/SKILL.md`](SKILL.md).
 
-Questions in `question-examples.md` are **generic templates**. The agent must **adapt** each one to the fields, marks, encodings, data preparation, and claim of the specific chart supplied — not recite OFF or talk-specific wording unless the user’s chart uses that data.
+Questions in `question-examples.md` are **generic templates**. The agent must **adapt** each one to the fields, marks, encodings, data preparation, and claim of the specific chart supplied — not recite dataset- or talk-specific wording unless the user’s chart uses that data.
 
 **Intent first:** complete an [`intent-card.md`](intent-card.md) before deep technical grilling — **objective** first (decides EXPLORE vs COMMUNICATE), then mode fields, then variants.
 
@@ -37,5 +37,5 @@ Markdown-based persona files (YAML frontmatter + body) are discussed upstream bu
 | Artifact | Role |
 | --- | --- |
 | **This skill** | Dataset-agnostic grilling rules and question templates |
-| [`evals/grill-my-chart/`](../../evals/grill-my-chart/) | Regression cases (some OFF charts; scorer uses generic issue keywords) |
-| [`notebooks/critique/`](../../notebooks/critique/) | Talk prep scaffolds on Open Food Facts — **not** bundled into the skill; includes example **adapted** grill prompts |
+| Eval cases (host repo, if present) | Regression cases; the scorer uses generic issue keywords |
+| Worked-example notebooks (host repo, if present) | Adapted grill prompts for practice, **not** bundled into the skill |

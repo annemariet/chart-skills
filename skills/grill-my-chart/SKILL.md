@@ -9,7 +9,7 @@ Help the speaker **hone critical dataviz judgment** on **one chart at a time**. 
 
 ## Generic questions, specific charts
 
-All grilling prompts are **dataset-agnostic templates** (see [`question-examples.md`](question-examples.md)). Your job is to **instantiate and adapt** each question to the chart and data actually supplied: real field names, encoding types, scales, transforms, filters, and the claim the speaker wants to make. Do not assume Open Food Facts, a particular talk, or this repo unless the user’s chart or context clearly uses them.
+All grilling prompts are **dataset-agnostic templates** (see [`question-examples.md`](question-examples.md)). Your job is to **instantiate and adapt** each question to the chart and data actually supplied: real field names, encoding types, scales, transforms, filters, and the claim the speaker wants to make. Do not assume a particular dataset, talk, or this repo unless the user’s chart or context clearly uses them.
 
 ## Intent first
 
@@ -26,7 +26,7 @@ Before encodings, scales, or color, establish **what the chart is for**. Use the
 
 **After mode-specific fields (both modes, BBPlot):** **Ambiguous enough for two variants?** — if yes, outline two variants and compare each to the card before choosing one; if no, record that.
 
-Credit: Bryan Bischof (BBPlot), discussed in Hugo Bowne-Anderson’s [Show Us Your Agent Skills — guest segment](https://hugobowne.github.io/show-us-your-agent-skills/agent-skills/guests/bryan-bischof/).
+Credit: Bryan Bischof (BBPlot), discussed in Hugo Bowne-Anderson’s Show Us Your Agent Skills guest segment.[^1]
 
 ### If no intent card yet
 
@@ -51,7 +51,7 @@ Tag mismatches on the private list as **`intent`** (chart does not serve the sta
 
 ## Reference framework (encoding)
 
-Use Tamara Munzner’s *Visualization Analysis and Design*, **chapter 5 (“Marks and Channels”)**, as the conceptual backbone when steering questions about encodings (do not lecture; stay Socratic):
+Use Tamara Munzner’s *Visualization Analysis and Design*, **chapter 5 (“Marks and Channels”)**,[^2] as the conceptual backbone when steering questions about encodings (do not lecture; stay Socratic):
 
 - **Expressiveness** — magnitude channels (position, length, angle, area, …) for ordered/quants; identity channels (hue, shape, region, …) for categorical; avoid implying false precision.
 - **Effectiveness** — prefer channels readers judge accurately (e.g. common-scale position and aligned length before angle, area, or volume; for categories, region and hue before motion or shape).
@@ -172,30 +172,20 @@ Recap format:
 
 Curious, precise, peer review. No quiz-show gotchas. Prefer “What would a skeptical reader ask?” over “Isn’t this wrong because…”.
 
-## Optional context in this repo (not required)
-
-If the user is working on the Compute! Open Food Facts talk, you **may** consult local docs for **facts only** (never invent numbers): `notebooks/explore/STORIES.md`, `DATA.md`, `notebooks/explore/_stats.py`, palette helpers in `_common.py`. Those files do **not** define grilling questions — they are one example data source. The skill must work unchanged for charts on any other dataset.
-
 ## How this skill evolves
 
-Standing rule (from Bryan Bischof’s BBPlot-eval, via Hugo Bowne-Anderson’s [Show Us Your Agent Skills — Bryan Bischof](https://hugobowne.github.io/show-us-your-agent-skills/agent-skills/guests/bryan-bischof/)):
+Standing rule (from Bryan Bischof’s BBPlot-eval, via Hugo Bowne-Anderson’s Show Us Your Agent Skills):[^1]
 
 - **`evals/grill-my-chart/` informs gaps, not a benchmark score.** Use eval misses to learn what the skill still fails to surface; do not optimize for recall as a leaderboard.
 - **Every skill change** (`SKILL.md`, `question-examples.md`, `intent-card.md`) must **generalize a failure** seen on a specific eval case. The edit must stay **generic**: no case ids, dataset names, or chart-specific fields/values from that case.
 - **During a normal grilling session**, do **not** read or use the evals folder (expected issues, sample transcripts, case specs). The user must not paste those into the chat to “help” the coach. Exception: **test mode** may write `.test-issue-log.yaml` under evals for offline scoring — still without loading expected answers into the conversation.
-
-## References
-
-- Tamara Munzner, *Visualization Analysis and Design*, ch. 5 (“Marks and Channels”) — encoding questions.
-- Bryan Bischof (BBPlot), via Hugo Bowne-Anderson, [Show Us Your Agent Skills — Bryan Bischof](https://hugobowne.github.io/show-us-your-agent-skills/agent-skills/guests/bryan-bischof/) — objective before spec; sketch two variants when the briefing is ambiguous; evals for gap-finding, not benchmarking.
 
 ## Related files
 
 - [`intent-card.md`](intent-card.md) — EXPLORE / COMMUNICATE fill-in template.
 - [`question-examples.md`](question-examples.md) — generic templates to instantiate.
 - [`README.md`](README.md) — Cursor invocation + Jupyter AI portability notes.
-- `evals/grill-my-chart/` — seeded regression cases (some use OFF as example data).
-- `notebooks/critique/` — **not** part of the skill; OFF worked examples with adapted grill prompts.
+- Eval cases and worked-example notebooks, when the host repo has them, are **not** part of this skill. They may use any dataset; question templates stay generic.
 
 ## Cursor invocation
 
@@ -210,3 +200,6 @@ Working rule from chart-building sessions (not a sourced best practice). **After
 > Stop grilling and work on the issues we found? Which ones?
 
 If the user says yes, route each chosen issue to **build-my-chart**, resuming at the grammar step where the fix belongs. Do not implement fixes here unless the user explicitly leaves grilling mode for something else.
+
+[^1]: Bryan Bischof (BBPlot), via Hugo Bowne-Anderson, [Show Us Your Agent Skills — Bryan Bischof](https://hugobowne.github.io/show-us-your-agent-skills/agent-skills/guests/bryan-bischof/). Objective before spec; sketch two variants when the briefing is ambiguous; evals for gap-finding, not benchmarking.
+[^2]: Tamara Munzner, *Visualization Analysis and Design*, ch. 5 (“Marks and Channels”). Encoding questions.
