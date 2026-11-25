@@ -2,8 +2,13 @@
 
 from __future__ import annotations
 
+import io
 import re
+import tokenize
+import warnings
 from pathlib import Path
+
+import pytest
 
 SKILL_DIR = Path(__file__).resolve().parents[1] / "skills" / "build-my-chart"
 FILES = ("SKILL.md", "best-practices.md", "examples.md")
@@ -194,7 +199,7 @@ def test_teaching_off_rules_building_blocks_edit_in_place_only_last_cell_renders
     assert "re-run the building-block cells you edited, then re-run the last cell" in rerun
     assert "**Never stack rendered versions**" in rerun
     joined = " ".join(bullets)
-    assert "must not display or save a chart" in joined and "never in a new chart cell" in joined
+    assert "must not display or save a chart" in joined and "never by a side chart" in joined
     assert "defined once, in a building-block cell, and `add_params` goes on its owner sub-chart only" in joined
     for name in FILES:
         text = _text(name)
@@ -320,20 +325,57 @@ def test_selection_on_a_composition_warns_so_the_rule_is_needed() -> None:
 
 
 def _selection_calls(text: str) -> list[str]:
-    """Argument text of every alt.selection_point/interval call, including calls split over lines."""
+    """Argument text of every alt.selection_point/interval call, including calls split over lines.
+
+    Uses tokenize, so parentheses inside string literals are ignored; unbalanced parentheses fail
+    with a clear message instead of an IndexError.
+    """
+    lines = text.splitlines(keepends=True)
+    offsets = [0]
+    for line in lines:
+        offsets.append(offsets[-1] + len(line))
+
+    def at(position: tuple[int, int]) -> int:
+        return offsets[position[0] - 1] + position[1]
+
+    tokens = []
+    try:
+        for token in tokenize.generate_tokens(io.StringIO(text).readline):
+            tokens.append(token)
+    except (tokenize.TokenError, IndentationError) as error:
+        raise AssertionError(f"unbalanced parentheses or bad Python in snippet: {error}") from None
     calls = []
-    for match in re.finditer(r"alt\.selection_(?:point|interval)\(", text):
-        depth, end = 1, match.end()
-        while depth:
-            depth += {"(": 1, ")": -1}.get(text[end], 0)
-            end += 1
-        calls.append(text[match.end() : end - 1])
+    for i in range(len(tokens) - 3):
+        names = [token.string for token in tokens[i : i + 4]]
+        if names[:2] != ["alt", "."] or names[2] not in ("selection_point", "selection_interval") or names[3] != "(":
+            continue
+        depth, start = 0, at(tokens[i + 3].end)
+        for token in tokens[i + 3 :]:
+            if token.type == tokenize.OP and token.string in "([{":
+                depth += 1
+            elif token.type == tokenize.OP and token.string in ")]}":
+                depth -= 1
+                if depth == 0:
+                    calls.append(text[start : at(token.start)])
+                    break
+        else:
+            raise AssertionError(f"unbalanced parentheses after {names[2]} at line {tokens[i].start[0]}")
     return calls
 
 
 def test_selection_calls_are_found_across_lines() -> None:
     text = 'a = alt.selection_point(\n    fields=["k"],\n    name="a",\n)\nb = alt.selection_interval(encodings=["x"])\n'
     assert _selection_calls(text) == ['\n    fields=["k"],\n    name="a",\n', 'encodings=["x"]']
+
+
+def test_selection_calls_ignore_parens_in_strings() -> None:
+    text = 'a = alt.selection_point(name="a (", bind=alt.binding_select(options=[")"]))\n'
+    assert _selection_calls(text) == ['name="a (", bind=alt.binding_select(options=[")"])']
+
+
+def test_selection_calls_fail_clearly_on_unbalanced_parens() -> None:
+    with pytest.raises(AssertionError, match="unbalanced parentheses"):
+        _selection_calls('a = alt.selection_point(name="a"\n')
 
 
 def test_every_selection_in_the_skill_has_an_explicit_name_and_the_rule_forbids_silencing() -> None:
@@ -349,6 +391,82 @@ def test_every_selection_in_the_skill_has_an_explicit_name_and_the_rule_forbids_
         assert "name=" in call, (name, call)
     rule = next(line for line in skill.splitlines() if line.startswith("- **One selection, one owner.**"))
     assert "explicit distinct `name=`" in rule and "only to the one subchart that owns it" in rule
-    assert "never on every layer or concat member" in rule and "never silence that warning" in rule
+    assert "Exactly one subchart owns it" in rule and "only references it" in rule
+    assert "the owner is **one layer**" in rule and "never on two layers or two concat members" in rule
+    assert "That warning means this rule was broken" in rule and "Never call it intentional" in rule
+    assert "never silence that warning" in rule
     for name in FILES:
         assert "filterwarnings" not in _text(name) and "simplefilter" not in _text(name), name
+
+
+def test_checks_only_in_the_last_cell_in_all_three_files() -> None:
+    """P2 1: no side chart saves a verification PNG; checks change the building blocks and re-run the last cell."""
+    bullets = _teaching_off_rule_bullets()
+    checks = next(bullet for bullet in bullets if bullet.startswith("- **Checks only in the last cell.**"))
+    assert "No cell except the last one ever saves, displays or renders a verification PNG" in checks
+    assert "Verification renders (selection-state PNGs, width checks) happen only in the last cell" in checks
+    assert "changing the building blocks" in checks and "re-running the last cell" in checks
+    assert "never by a side chart, a second selection, or a new chart cell, even one that only saves" in checks
+    assert "no other cell ever saves, displays or renders a check" in _text("SKILL.md")
+    assert "no cell except the last one ever saves, displays or renders a verification PNG" in _text("best-practices.md")
+    examples = _text("examples.md")
+    assert "never adds a check cell with its own selection, chart or `.save()`" in examples and "`value=`" in examples
+
+
+def test_last_cell_from_the_first_chart_and_every_step_re_renders_even_on_defaults() -> None:
+    """P2 2: the last cell exists from the first chart step and re-renders at every step; nothing is batched."""
+    bullets = _teaching_off_rule_bullets()
+    last = next(bullet for bullet in bullets if bullet.startswith("- **Only the last cell renders.**"))
+    assert "never later; this is not optional, even when the user says \"go with your defaults\"" in last
+    every = next(bullet for bullet in bullets if bullet.startswith("- **Every step re-renders, even on defaults.**"))
+    assert "it never means batching steps" in every and "steps 13 and 14 too" in every
+    assert "re-runs the edited blocks and then the last cell" in every and "`# Step <n>/14: <title>`" in every
+    assert "No step may be skipped silently, merged with another step, or batched into Finish" in every
+    finish_off = _text("SKILL.md").split("## Finish", 1)[1].split("**Teaching off:**", 1)[1].split("\n\n", 2)[1]
+    assert "Finish never catches up on steps" in finish_off
+    assert "even on \"go with your defaults\", never batched into Finish" in _text("best-practices.md")
+    examples = _text("examples.md")
+    assert "still run one at a time" in examples and "None is batched into Finish" in examples
+
+
+def _python_blocks() -> list[tuple[str, str]]:
+    return [
+        (name, block)
+        for name in FILES
+        for block in re.findall(r"```python[^\n]*\n(.*?)```", _text(name), re.DOTALL)
+    ]
+
+
+def test_each_selection_has_one_add_params_owner_per_snippet() -> None:
+    """P3: no snippet attaches the same selection to two subcharts or layers, or to a composition."""
+    owners = 0
+    for name, block in _python_blocks():
+        selections = re.findall(r"^(\w+) = alt\.selection_(?:point|interval)\(", block, re.MULTILINE)
+        for selection in selections:
+            count = len(re.findall(rf"\.add_params\(\s*{selection}\b", block))
+            assert count <= 1, (name, selection, count)
+            owners += count
+        assert not re.search(r"alt\.(?:layer|hconcat|vconcat)\([^\n]*\)\.add_params\(", block), name
+    assert owners >= 5
+
+
+def test_layered_owner_example_runs_without_the_dedup_warning() -> None:
+    """P3: the layered snippet (one layer owns the click) renders without warnings; two owners warn."""
+    import altair as alt
+    import pandas as pd
+
+    block = next(block for name, block in _python_blocks() if "one layer owns the click" in block)
+    df = pd.DataFrame(
+        {"category": ["east", "west", "east"], "level": ["low", "mid", "low"], "value": [1.0, 2.0, 3.0], "n": [1, 2, 3], "group": ["a", "b", "a"]}
+    )
+    namespace = {"alt": alt, "df": df}
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        exec(block, namespace)  # noqa: S102
+        spec = namespace["owned"].to_dict()
+    (param,) = [param for param in spec["params"] if param["name"] == "place_pick"]
+    assert param["views"] == [spec["hconcat"][0]["layer"][0]["name"]], "only the bars layer owns the click"
+
+    second_owner = namespace["level_bars"].add_params(namespace["place_pick"])
+    with pytest.warns(UserWarning, match="Automatically deduplicated selection parameter"):
+        _ = namespace["place_bars"] | second_owner  # Altair warns when it composes two owners

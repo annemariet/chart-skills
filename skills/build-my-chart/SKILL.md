@@ -42,7 +42,7 @@ Not for judging a finished chart. If a chart-critique skill is installed, sugges
 - **Notebook from step 1** (notebook contexts, see above). Create the walk-through notebook on disk when step 1 intent is complete (before 1b). Append every decision there before you say that step is done—do not “record in chat” only.
 - **Save the notebook.** Save to disk before saying a step is done.
 - **Run the notebook.** After adding a step’s cells, **execute them in the notebook kernel** with working directory = the notebook’s folder (same as JupyterLab default). Numbers you tell the user must come from that run, not from a separate shell one-liner. Do not call a step done until the new cells run without error. Prefer self-contained cells (pandas/polars + Altair + paths the user chose); avoid `import` from repo `scripts/` unless the setup cell ran and the user opted in.
-- **Show the chart at every step** (notebook contexts). From the first step that gives a mark something to draw, the notebook shows the chart as it stands after each step that changes it, in both teaching modes; see [Chart cells](#chart-cells-by-teaching-mode). Teaching on: a **new** chart cell per step. Teaching off: **building-block cells** that never display or save, each edited in place, and **one last cell**, the only cell that renders the current chart(s) and saves the PNG; re-run them after each step and never stack rendered versions. Every chart must fit the [width budget](#width-budget).
+- **Show the chart at every step** (notebook contexts). From the first step that gives a mark something to draw, the notebook shows the chart as it stands after each step that changes it, in both teaching modes; see [Chart cells](#chart-cells-by-teaching-mode). Teaching on: a **new** chart cell per step. Teaching off: **building-block cells** that never display or save, each edited in place, and **one last cell**, the only cell that renders the current chart(s) and saves the PNG; re-run them after each step, even when the user says "go with your defaults", and never stack rendered versions. Every chart must fit the [width budget](#width-budget).
 - **Interactive in the notebook, PNG to check.** Keep the renderer already active; do not call `alt.renderers.enable`. The environment's renderer keeps every chart in the notebook interactive (enabling another one, even `"default"`, can load Vega from a CDN and leave charts blank offline). To check a chart yourself, save a PNG with `chart.save(...)` (vl-convert) **from the cell that displays the chart** (teaching off: the last cell; never from a separate cell) to a folder next to the notebook, look at it with the [PNG checks](#png-checks), then go on. The PNG is for you; the notebook shows the interactive chart.
 - **Count lines before run.** Before save or execute, count **non-blank** lines in each new code cell; if **>40**, split it before run (teaching off: into more building-block cells). Profiling uses **one column per cell** (no `UNION ALL` across tag fields). Put **`display(...)` / `concat` / print** in its own cell when the compute cell would cross 40 lines.
 - **Evidence before story claims.** Never say a filter or bucket “does not change the story” (or similar) unless the notebook shows **before/after row counts** or a **before/after view** from the current kernel run for the encoding that matters.
@@ -94,7 +94,7 @@ After step 1b, ask once:
 
 **Teaching on:** question, decision, best practice, Altair snippet on the card; full notebook markdown template; a **new chart cell** for each step that changes the chart, from the first step that gives a mark something to draw (usually step 5 or 6), so the notebook keeps a scrollable trail.
 
-**Teaching off:** same questions, decisions, and best practices; card says `Code: notebook, Step <n>/14` instead of a snippet; short notebook markdown (no Altair feature / How it works / Try); named code parts (`base`, `bars`, `pick`, `map_m`, …) in **building-block cells** that never display or save, and **one last cell**, always the last cell of the notebook, that renders the current chart(s) and saves the PNG. After each decision, edit the cells it touches in place and re-run them, then the last cell, so the notebook shows the chart as it stands at that step, once; the last cell's first line is a comment naming the step, e.g. `# Step 6/14: colour`, so a half-built chart does not read as a bug. Step 14 checks each state from the last cell, by saving PNGs; never in a new chart cell.
+**Teaching off:** same questions, decisions, and best practices; card says `Code: notebook, Step <n>/14` instead of a snippet; short notebook markdown (no Altair feature / How it works / Try); named code parts (`base`, `bars`, `pick`, `map_m`, …) in **building-block cells** that never display or save, and **one last cell**, always the last cell of the notebook, that renders the current chart(s) and saves the PNG. After each decision, edit the cells it touches in place and re-run them, then the last cell, so the notebook shows the chart as it stands at that step, once; the last cell's first line is a comment naming the step, e.g. `# Step 6/14: colour`, so a half-built chart does not read as a bug. This holds even when the user says "go with your defaults": every step still re-runs the last cell. Step 14 checks each state by changing the building blocks and re-running the last cell, which saves the PNGs; no other cell ever saves, displays or renders a check.
 
 **Mid-switch:** off → on: add the full template and a new chart cell from the next step; leave the building-block cells and the last cell where they are; offer to backfill earlier steps. on → off: chart cells written before the switch stay as they are, as the record of what was done; from then on, building-block cells hold the chart code and one last cell at the bottom renders it. From the switch on, only that last cell displays or saves a chart.
 
@@ -246,7 +246,7 @@ Grammar component names in this table are the only labels for templates, Finish,
 2. Name **at most two** interaction patterns that could help: interval brush, point click (`alt.selection_point`), bound `alt.param` (dropdown), layer/concat link (`|` or `&`), highlight-only opacity (`alt.when`), richer **tooltips** (only if the reader task needs detail on hover).
 3. **Recommend one** interaction, one-line **why** it fits step 1, name alternatives, **ask**. Wait.
 4. If the user declines interaction: record **Your choice: static only (no step 12 interaction)** in the notebook; skip step 12 interaction cells; continue step 13–14 on the static spec. That single outcome replaces offering separate “no interaction” and “static only” paths.
-5. If the user accepts: step 12 adds **one** interaction at a time—`add_params` in one cell, `transform_filter` or `alt.when` in the next; linked views in separate cells; verify each state in step 14.
+5. If the user accepts: step 12 adds **one** interaction at a time—`add_params` in one cell, `transform_filter` or `alt.when` in the next; linked views in separate cells; verify each state in step 14 (teaching off: from the last cell only, see [Chart cells](#chart-cells-by-teaching-mode)).
 
 **Best practice on the card (when recommending):** use wiring rows from [`best-practices.md`](best-practices.md) (e.g. Becker & Cleveland 1987 for brush; Shneiderman 1996 for overview-first)—**not** the internal step label.
 
@@ -347,11 +347,12 @@ In Jupyter or marimo, the user sees the chart grow in the notebook in both modes
 - **Teaching off: building-block cells, and only the last cell renders.**
   - **Building-block cells.** Split the chart code into cells for changes that can be made on their own, so no cell is giant: the data transform for the chart, the base encodings, each sub-chart (`base`, `bars`, `map_m`, …). A building-block cell only defines names: it **never displays a chart and never saves anything**.
   - **Edit in place.** Once a building-block cell exists, **edit it in place** with the notebook's edit tool. Never delete it and insert a new one, and never add a new version of it below (no `bars_v2` cells).
-  - **Only the last cell renders.** The **last cell** of the notebook composes the current chart(s) from the building blocks, **displays** them (`chart` as its last line) and does the **PNG self-check save** and the width check. Create it at the first step that gives a mark something to draw. Its first line is a comment naming the step, e.g. `# Step 6/14: colour`; update it every step, so a half-built chart does not read as a bug. Never put the PNG save in another cell.
+  - **Only the last cell renders.** The **last cell** of the notebook composes the current chart(s) from the building blocks, **displays** them (`chart` as its last line) and does the **PNG self-check save** and the width check. Create it at the first step that gives a mark something to draw (usually step 5), never later; this is not optional, even when the user says "go with your defaults". Its first line is a comment naming the step, e.g. `# Step 6/14: colour`; update it every step, so a half-built chart does not read as a bug. Never put the PNG save in another cell.
   - **Re-run, never stack.** After each step, re-run the building-block cells you edited, then re-run the last cell. **Never stack rendered versions**: no second rendering cell, no rendered chart per step; the notebook shows each chart once, as it stands now, in the last cell.
+  - **Every step re-renders, even on defaults.** "Go with your defaults" means you pick your recommendation at each step without asking; it never means batching steps. From the first step that draws a mark, every step that changes the chart edits its own building-block lines, re-runs the edited blocks and then the last cell, and updates the last cell's first line to `# Step <n>/14: <title>`, before the next step starts; steps 13 and 14 too. Each step keeps its own `## Step <n>/14` section (or its `Step <n>/14 skipped: <reason>` line). No step may be skipped silently, merged with another step, or batched into Finish.
   - Put new building-block cells, each step's markdown and other non-chart cells (data, printed counts) **above** the last cell. Cells above it must not display or save a chart; the one exception is chart cells written before a switch from teaching on, which stay as they are (see **Mid-switch**).
-  - A check that needs a chart (a selection state, a filter value) goes in the last cell or in a PNG saved from it, never in a new chart cell. Remove temporary check lines once the PNG is saved.
-  - A selection is defined once, in a building-block cell, and `add_params` goes on its owner sub-chart only (see **One selection, one owner**).
+  - **Checks only in the last cell.** No cell except the last one ever saves, displays or renders a verification PNG. Verification renders (selection-state PNGs, width checks) happen only in the last cell. A check that needs a different state (a selection value, a filter value) is done by changing the building blocks (e.g. a selection's `value=`) and re-running the last cell, then undoing the change and re-running it again; never by a side chart, a second selection, or a new chart cell, even one that only saves. Remove temporary check lines once the PNG is saved.
+  - A selection is defined once, in a building-block cell, and `add_params` goes on its owner sub-chart only (see **One selection, one owner**): one layer of one view, never two.
 - **Both modes:** keep the renderer already active; do not call `alt.renderers.enable`, so the charts stay interactive. Save the PNG from the cell that displays the chart (teaching off: the last cell), after each re-run: `chart.save(path, scale_factor=1)` (vl-convert) to a folder next to the notebook (create it first: `Path("chart_checks").mkdir(exist_ok=True)`), then look at it before you describe the chart. Outside a notebook, the script keeps one chart definition and you save the same PNG after each step.
 - **Teaching off example:** see `examples.md`, *Chart cells in the notebook*.
 
@@ -598,7 +599,26 @@ filtered_bars = alt.Chart(df).mark_bar().encode(
     y="category:N",
 ).transform_filter(brush)
 linked = points & filtered_bars
+```
 
+One selection, one owner in a layered view (the warning-free pattern):
+
+```python chart
+# Layered view + linked view: one layer owns the click; the other layer and the other view only reference it
+place_pick = alt.selection_point(fields=["category"], name="place_pick")
+place_bars = alt.Chart(df).mark_bar().encode(
+    x="sum(value):Q",
+    y="category:N",
+    opacity=alt.when(place_pick).then(alt.value(1)).otherwise(alt.value(0.3)),
+).add_params(place_pick)  # the owner: this layer only
+place_labels = alt.Chart(df).mark_text(align="left", dx=3).encode(
+    x="sum(value):Q", y="category:N", text="sum(value):Q"
+)  # no add_params: a layer that only shows
+level_bars = alt.Chart(df).mark_bar().encode(x="sum(value):Q", y="level:N").transform_filter(place_pick)
+owned = (place_bars + place_labels) | level_bars  # no dedup warning
+```
+
+```python chart
 # A click on one view highlights the same category in another
 pick = alt.selection_point(fields=["category"], name="pick")
 legend_bars = alt.Chart(df).mark_bar().encode(
@@ -708,7 +728,7 @@ population_bars = share_by_category.mark_bar().encode(
         scale=alt.Scale(domain=["t1", "t2", "t3", "t4", "t5"], scheme="blues"),
     ),
     opacity=alt.condition(f"datum.unit_count < {MIN_UNIT_N}", alt.value(0.3), alt.value(1)),
-)
+).add_params(cat_click)  # the owner: the bars layer, not the labels
 
 population_labels = share_by_category.mark_text(dy=-8, fontSize=10).encode(
     x="category:N",
@@ -716,7 +736,7 @@ population_labels = share_by_category.mark_text(dy=-8, fontSize=10).encode(
     text=alt.Text("unit_count:Q", format="d"),
 )
 
-population_plot = alt.layer(population_bars, population_labels).add_params(cat_click)
+population_plot = alt.layer(population_bars, population_labels)
 filtered_population = subset_banner & population_plot
 linked_filtered_population = year_overview & filtered_population
 ```
@@ -743,7 +763,7 @@ spec = chart.to_dict()  # read the Vega-Lite spec: types, transforms, scales, pa
 
 - Conditions: `alt.when(predicate).then(...).otherwise(...)`. `alt.condition(...)` still works if the user's code has it; do not call it an error.
 - Selections: `alt.selection_point()`, `alt.selection_interval()`, `alt.param(...)`, attached with `.add_params(...)`. Not `selection_single`, `selection_multi`, or `add_selection` (deprecated since Altair 5.0).
-- **One selection, one owner.** Define each selection once, with an explicit distinct `name=` (e.g. `name="brush"`). Attach it with `.add_params(...)` only to the one subchart that owns it (the view the reader clicks or drags); the other views only use it (`transform_filter`, `alt.when`). Never call `.add_params` on a `|` or `&` composition, and never on every layer or concat member: Altair then copies the selection into each subchart and prints `UserWarning: Automatically deduplicated selection parameter with identical configuration`. Remove the cause; never silence that warning.
+- **One selection, one owner.** Define each selection once, with an explicit distinct `name=` (e.g. `name="brush"`). Exactly one subchart owns it: attach it with `.add_params(...)` only to the one subchart that owns it (the view the reader clicks or drags). Every other subchart only references it (`transform_filter`, `alt.when` or `alt.condition`). In a layered view (a map with a base layer, bars with text labels), the owner is **one layer**, the one the reader clicks (e.g. the choropleth, not the base map); the other layers and views only reference it. Never call `.add_params` on a `|` or `&` composition, and never on two layers or two concat members: Altair then copies the selection into each subchart and prints `UserWarning: Automatically deduplicated selection parameter with identical configuration`. That warning means this rule was broken: move `add_params` to the one owner and re-run. Never call it intentional, never accept it, and never silence that warning. If the reader should click in two views, recommend one owner and ask. Layered example: step 11's *one layer owns the click* snippet.
 - Composition: `+` / `alt.layer`, `|` / `alt.hconcat`, `&` / `alt.vconcat`, `.facet(...)`, `.resolve_scale(...)`.
 - Titles and subtitles: `alt.Title(text, subtitle=...)`. Themes: `alt.theme`, not `alt.themes`.
 - Saving to PNG or SVG needs `vl-convert-python>=1.9`; large in-spec data uses VegaFusion 2 (`alt.data_transformers.enable("vegafusion")`, which needs `pyarrow`).
@@ -762,7 +782,7 @@ After step 14, run **[Phase 2 — Taking a step back](#phase-2--taking-a-step-ba
 
 **Teaching off:**
 
-- The last cell already shows the final chart: edit its first line to `# Final chart` in place, re-run the building-block cells you changed and then the last cell, and check its PNG (including the width budget). Do not add a new chart cell for the final chart.
+- The last cell already shows the final chart: edit its first line to `# Final chart` in place, re-run the building-block cells you changed and then the last cell, and check its PNG (including the width budget). Do not add a new chart cell for the final chart. Finish never catches up on steps: every step up to 14 already re-rendered the last cell.
 - Recap decisions with their best practices.
 - Offer the spec walk-through; do not show it unless the user asks.
 - Complete Phase 2; same chart-critique hand-off offer as above.

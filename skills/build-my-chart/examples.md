@@ -130,6 +130,10 @@ chart
 
 At Step 8/14 the agent adds the `level` sort to the `bars` cell in place, re-runs it, then edits the last cell's first line to `# Step 8/14: field details` and re-runs it. It does not add a second rendering cell or a new version of `bars`, does not move the save out of the last cell, and does not delete and re-insert cells. New building-block and data cells go above the last cell, and cells above it do not display or save a chart (except chart cells written before a switch from teaching on, which stay as they are). In both modes the rendered output is the interactive chart.
 
+If the user says "go with your defaults" after Step 7/14, Steps 8/14 to 14/14 still run one at a time: each gets its own `## Step <n>/14` section, edits its own lines, re-runs them and then the last cell, and updates its first line (`# Step 13/14: text`, `# Step 14/14: interaction check`). None is batched into Finish.
+
+To check a selection state at Step 14/14, the agent sets the selection's `value=` in its building-block cell (e.g. `pick = alt.selection_point(fields=["category"], name="pick", value=[{"category": "west"}])`), re-runs that cell and the last cell, looks at the PNG the last cell saved, then removes `value=` and re-runs both. It never adds a check cell with its own selection, chart or `.save()`, even one that does not display. The selection's `add_params` stays on its one owner (one layer in a layered view); if Altair prints "Automatically deduplicated selection parameter", the agent moves `add_params` back to the owner, never calls the warning intentional.
+
 ## Walkthrough B — two views, explore (linked brush)
 
 ### Views plan (step 4)
@@ -158,4 +162,4 @@ If the user later adds a one-feature GeoJSON as `shapes`, step 11 uses the proje
 
 **Teaching on:** walk the final spec by grammar component (Fixed step order table), add a last chart cell with the final chart, recap decisions, optionally suggest chart-critique.
 
-**Teaching off:** the last cell already shows the final chart; edit its first line to `# Final chart` in place, re-run the building-block cells you changed and then the last cell (PNG and width check included), recap decisions, offer spec walk-through.
+**Teaching off:** the last cell already shows the final chart; edit its first line to `# Final chart` in place, re-run the building-block cells you changed and then the last cell (PNG and width check included), recap decisions, offer spec walk-through. Finish does not catch up on skipped steps: every step up to 14 already re-rendered the last cell.
