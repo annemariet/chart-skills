@@ -99,10 +99,17 @@ def test_skill_never_tells_the_agent_to_enable_a_renderer() -> None:
 
 
 def test_png_examples_create_the_folder_first() -> None:
+    saves = 0
     for name in ("SKILL.md", "examples.md"):
-        text = _text(name)
-        if 'chart_checks' in text:
-            assert 'Path("chart_checks").mkdir(exist_ok=True)' in text, name
+        for block in re.findall(r"```python[^\n]*\n(.*?)```", _text(name), re.DOTALL):
+            lines = block.splitlines()
+            save_lines = [i for i, line in enumerate(lines) if "chart.save(" in line and "chart_checks" in line]
+            if not save_lines:
+                continue
+            saves += 1
+            mkdir_lines = [i for i, line in enumerate(lines) if 'Path("chart_checks").mkdir(exist_ok=True)' in line]
+            assert mkdir_lines and mkdir_lines[0] < save_lines[0], (name, block)
+    assert saves >= 1
 
 
 
@@ -176,3 +183,42 @@ def test_step_placeholders_are_written_step_n_of_14() -> None:
     skill = _text("SKILL.md")
     assert "step <n>" not in skill and "step n>" not in skill and "`## Step n`" not in skill
     assert "`Code: notebook, Step <n>/14`" in skill
+
+
+def _mid_switch_on_to_off() -> str:
+    paragraph = next(line for line in _text("SKILL.md").splitlines() if line.startswith("**Mid-switch:**"))
+    return paragraph.split("on → off:", 1)[1]
+
+
+def test_switch_to_teaching_off_keeps_earlier_chart_cells_as_the_only_exception() -> None:
+    on_to_off = _mid_switch_on_to_off()
+    assert "chart cells written before the switch stay as they are" in on_to_off
+    assert "only that single last chart cell displays or saves a chart" in on_to_off
+    assert "keep what is already in the notebook" not in on_to_off
+    # Every statement of the "cells above it" rule carries the switch exception, in each file that has one.
+    stated = 0
+    for name in FILES:
+        for line in _text(name).splitlines():
+            lowered = line.lower()
+            if "above it" in lowered and ("must not display or save" in lowered or "do not display or save" in lowered):
+                stated += 1
+                assert "written before a switch from teaching on" in line, (name, line)
+            if "only that cell displays or saves" in lowered:
+                stated += 1
+                assert "written before a switch from teaching on" in line, (name, line)
+    assert stated == 3
+
+
+def test_correctness_rules_cite_step_n_of_14() -> None:
+    text = _text("best-practices.md")
+    correctness = text.split("## Correctness rules (not best practices)", 1)[1].split("\n## ", 1)[0]
+    bullets = [line for line in correctness.splitlines() if line.startswith("- **")]
+    assert len(bullets) >= 4
+    for bullet in bullets:
+        assert re.match(r"- \*\*Step \d+/14, ", bullet), bullet
+
+
+def test_width_budget_says_900_px_is_a_heuristic() -> None:
+    budget = _section(_text("SKILL.md"), "#### Width budget")
+    first = budget.strip().splitlines()[0]
+    assert "about 900 px wide (a heuristic: padding and screen width vary)" in first

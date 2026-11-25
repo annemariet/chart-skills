@@ -96,7 +96,7 @@ After step 1b, ask once:
 
 **Teaching off:** same questions, decisions, and best practices; card says `Code: notebook, Step <n>/14` instead of a snippet; short notebook markdown (no Altair feature / How it works / Try); named code parts (`base`, `bars`, `pick`, `map_m`, …) in **exactly one chart cell**, always the last cell of the notebook. That cell holds the whole chart definition, its display and its PNG save. After each decision, edit that cell in place and re-run it, so it always shows the chart as it stands at that step; its first line is a comment naming the step, e.g. `# Step 6/14: colour`, so a half-built chart does not read as a bug. Step 14 checks each state from that cell, by saving PNGs; never in a new chart cell.
 
-**Mid-switch:** off → on: add the full template and a new chart cell from the next step; leave the old chart cell where it is; offer to backfill earlier steps. on → off: keep what is already in the notebook; add one chart cell at the bottom and edit it in place from then on.
+**Mid-switch:** off → on: add the full template and a new chart cell from the next step; leave the old chart cell where it is; offer to backfill earlier steps. on → off: chart cells written before the switch stay as they are, as the record of what was done; add one chart cell at the bottom and edit it in place from then on. From the switch on, only that single last chart cell displays or saves a chart.
 
 ## Grammar of Graphics (teaching mode on)
 
@@ -347,7 +347,7 @@ In Jupyter or marimo, the user sees the chart grow in the notebook in both modes
 - **Teaching off: exactly one chart cell, always last, edited in place.**
   - Create it at the first step that gives a mark something to draw. Its first line is a comment naming the step, e.g. `# Step 6/14: colour`; update it every step, so a half-built chart does not read as a bug.
   - It holds the **whole chart definition** (every named part: `base`, layers, params, composition), the **display** (`chart` as its last line) and the **PNG self-check save** (`chart.save(...)` and the width check). Never split the chart over several cells, and never put the PNG save in a separate cell.
-  - It is **always the last cell** of the notebook. Put each new step's markdown and its non-chart cells (data, transforms on the dataframe, printed counts) **above** it. Cells above it must not display or save a chart.
+  - It is **always the last cell** of the notebook. Put each new step's markdown and its non-chart cells (data, transforms on the dataframe, printed counts) **above** it. Cells above it must not display or save a chart; the one exception is chart cells written before a switch from teaching on, which stay as they are (see **Mid-switch**).
   - After each decision, **edit that cell in place** with the notebook's edit tool and re-run it (re-run the cells it depends on first). Never delete it and insert a new one, and never add a second chart cell.
   - A check that needs a chart (a selection state, a filter value) goes in that cell or in a PNG saved from it, never in a new chart cell. Remove temporary check lines once the PNG is saved.
   - The 40-line cap does not apply to this cell; keep it compact instead.
@@ -356,7 +356,7 @@ In Jupyter or marimo, the user sees the chart grow in the notebook in both modes
 
 #### Width budget
 
-A notebook output area is about 900 px wide; anything wider is clipped on the right in the notebook, even when the saved PNG shows the whole chart. In both modes:
+A notebook output area is about 900 px wide (a heuristic: padding and screen width vary); anything wider is clipped on the right in the notebook, even when the saved PNG shows the whole chart. In both modes:
 
 - The **whole chart, including legends and titles, fits about 900 px wide.** Size the panels from that budget (e.g. `width` per view = budget / number of columns, minus axis labels), put a legend at the bottom or top (`legend=alt.Legend(orient="bottom")`) instead of on the right of a wide layout, or use `autosize=alt.AutoSizeParams(type="fit", contains="padding")` with an explicit total `width`.
 - **Check it in numbers, not by eye.** Read the saved PNG's pixel width and divide by the scale factor; with `scale_factor=1`: `png_width = int.from_bytes(Path(path).read_bytes()[16:20], "big")` (the PNG header). If `png_width` is over 900, resize and re-run before you go on.

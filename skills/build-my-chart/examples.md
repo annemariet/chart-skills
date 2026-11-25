@@ -124,7 +124,7 @@ print(f"chart_checks/step-07.png: {png_width} px wide (budget 900)")
 chart
 ```
 
-At Step 8/14 the agent edits this same cell: the first line becomes `# Step 8/14: field details` and the `level` sort is added. It does not add a cell below it, does not move the save into its own cell, and does not delete and re-insert it. Data cells for later steps go above it. In both modes the cell output is the interactive chart.
+At Step 8/14 the agent edits this same cell: the first line becomes `# Step 8/14: field details` and the `level` sort is added. It does not add a cell below it, does not move the save into its own cell, and does not delete and re-insert it. Data cells for later steps go above it, and cells above it do not display or save a chart (except chart cells written before a switch from teaching on, which stay as they are). In both modes the cell output is the interactive chart.
 
 ## Walkthrough B — two views, explore (linked brush)
 
