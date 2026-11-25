@@ -116,7 +116,7 @@ chart = alt.Chart(df).mark_bar().encode(
 chart
 ```
 
-At step 8 the first line becomes `# Step 8/14: field details` and the `level` sort is added in the same cell. In both modes the cell output is the interactive chart; the agent checks it with a PNG it saves itself (`chart.save("chart_checks/step-07.png")`, next to the notebook).
+At step 8 the first line becomes `# Step 8/14: field details` and the `level` sort is added in the same cell. In both modes the cell output is the interactive chart; the agent checks it with a PNG it saves itself (`Path("chart_checks").mkdir(exist_ok=True)`, then `chart.save("chart_checks/step-07.png")`, next to the notebook).
 
 ## Walkthrough B — two views, explore (linked brush)
 

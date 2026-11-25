@@ -23,7 +23,7 @@ def test_chart_cells_section_describes_both_modes() -> None:
     assert "**Teaching off: one chart cell, edited in place.**" in section
     assert "re-run it" in section
     assert "`# Step 6/14: colour`" in section
-    assert "default renderer" in section and "interactive" in section
+    assert "keep the renderer already active; do not call `alt.renderers.enable`" in section and "interactive" in section
     assert "chart.save(" in section and "vl-convert" in section
 
 
@@ -48,6 +48,8 @@ def test_nothing_says_teaching_off_hides_the_chart() -> None:
         "show the finished chart at the end",
         "first chart render at step 6",
         "switch to a png renderer",
+        "default renderer",
+        "default altair renderer",
         'renderers.enable("png")',
     )
     for name in FILES:
@@ -85,3 +87,19 @@ def test_setup_cell_never_walks_above_the_working_directory() -> None:
     assert "Path.cwd()" in setup
     assert ".parents" not in setup and "_repo_root" not in skill
     assert "Never look for files" in skill
+
+
+def test_skill_never_tells_the_agent_to_enable_a_renderer() -> None:
+    skill = _text("SKILL.md")
+    assert skill.count("do not call `alt.renderers.enable`") == 2
+    for name in FILES:
+        for line in _text(name).splitlines():
+            if "renderers.enable" in line:
+                assert "do not call `alt.renderers.enable`" in line, (name, line)
+
+
+def test_png_examples_create_the_folder_first() -> None:
+    for name in ("SKILL.md", "examples.md"):
+        text = _text(name)
+        if 'chart_checks' in text:
+            assert 'Path("chart_checks").mkdir(exist_ok=True)' in text, name
