@@ -1,0 +1,331 @@
+"""build-my-chart: both teaching modes show the chart in the notebook at every step."""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+SKILL_DIR = Path(__file__).resolve().parents[1] / "skills" / "build-my-chart"
+FILES = ("SKILL.md", "best-practices.md", "examples.md")
+
+
+def _text(name: str) -> str:
+    return (SKILL_DIR / name).read_text(encoding="utf-8")
+
+
+def _section(text: str, heading: str) -> str:
+    return text.split(heading, 1)[1].split("\n#", 1)[0]
+
+
+def test_chart_cells_section_describes_both_modes() -> None:
+    section = _section(_text("SKILL.md"), "### Chart cells by teaching mode")
+    assert "**Teaching on: one new chart cell per step.**" in section
+    assert "**Teaching off: building-block cells, and only the last cell renders.**" in section
+    assert "re-run the last cell" in section
+    assert "`# Step 6/14: colour`" in section
+    assert "keep the renderer already active; do not call `alt.renderers.enable`" in section and "interactive" in section
+    assert "chart.save(" in section and "vl-convert" in section
+
+
+def test_teaching_mode_summaries_match_the_chart_cells() -> None:
+    skill = _text("SKILL.md")
+    assert "a **new chart cell** for each step that changes the chart" in skill
+    assert "in **building-block cells** that never display or save, and **one last cell**, always the last cell of the notebook" in skill
+    assert "(#chart-cells-by-teaching-mode)" in skill
+
+
+def test_teaching_off_chart_cell_example_starts_with_step_comment() -> None:
+    blocks = re.findall(r"```python chart\n(.*?)```", _text("examples.md"), re.DOTALL)
+    assert any(re.search(r"^# Step \d+/14: ", block, re.MULTILINE) for block in blocks)
+
+
+def test_nothing_says_teaching_off_hides_the_chart() -> None:
+    forbidden = (
+        "no renders until finish",
+        "stop rendering",
+        "render the **final chart once**",
+        "render the final chart once",
+        "show the finished chart at the end",
+        "first chart render at step 6",
+        "switch to a png renderer",
+        "default renderer",
+        "default altair renderer",
+        'renderers.enable("png")',
+    )
+    for name in FILES:
+        lowered = _text(name).lower()
+        for phrase in forbidden:
+            assert phrase not in lowered, (name, phrase)
+
+
+def test_steps_keep_the_n_of_14_citation_and_correctness_rules() -> None:
+    skill = _text("SKILL.md")
+    assert "`Step <n>/14: <title>`" in skill
+    assert "**Notebook only in Jupyter or marimo.**" in skill
+    assert "## Correctness rules (not best practices)" in _text("best-practices.md")
+
+
+def test_png_checks_cover_scale_direction_and_clipping() -> None:
+    section = _section(_text("SKILL.md"), "#### PNG checks")
+    assert "must not be the palest" in section
+    assert "clipped" in section.lower() and "autosize" in section
+    assert "(#png-checks)" in _text("SKILL.md")
+
+
+def test_strength_wordings_are_placeholders_with_a_filled_example() -> None:
+    text = _text("best-practices.md")
+    strength_rows = [line for line in text.splitlines() if line.startswith(("| Well supported |", "| Single source |"))]
+    assert len(strength_rows) == 2
+    for row in strength_rows:
+        assert "<" in row and "…\"" not in row, row
+    assert "Filled example (Single source" in text
+
+
+def test_setup_cell_never_walks_above_the_working_directory() -> None:
+    skill = _text("SKILL.md")
+    setup = skill.split("**Setup cell (once, after step 1):**", 1)[1].split("```", 2)[1]
+    assert "Path.cwd()" in setup
+    assert ".parents" not in setup and "_repo_root" not in skill
+    assert "Never look for files" in skill
+
+
+def test_skill_never_tells_the_agent_to_enable_a_renderer() -> None:
+    skill = _text("SKILL.md")
+    assert skill.count("do not call `alt.renderers.enable`") == 2
+    for name in FILES:
+        for line in _text(name).splitlines():
+            if "renderers.enable" in line:
+                assert "do not call `alt.renderers.enable`" in line, (name, line)
+
+
+def test_png_examples_create_the_folder_first() -> None:
+    saves = 0
+    for name in ("SKILL.md", "examples.md"):
+        for block in re.findall(r"```python[^\n]*\n(.*?)```", _text(name), re.DOTALL):
+            lines = block.splitlines()
+            save_lines = [i for i, line in enumerate(lines) if "chart.save(" in line and "chart_checks" in line]
+            if not save_lines:
+                continue
+            saves += 1
+            mkdir_lines = [i for i, line in enumerate(lines) if 'Path("chart_checks").mkdir(exist_ok=True)' in line]
+            assert mkdir_lines and mkdir_lines[0] < save_lines[0], (name, block)
+    assert saves >= 1
+
+
+
+def _teaching_off_example() -> str:
+    section = _text("examples.md").split("### Chart cells in the notebook", 1)[1].split("\n## ", 1)[0]
+    blocks = re.findall(r"```python chart\n(.*?)```", section, re.DOTALL)
+    assert len(blocks) == 1, "the teaching-off example is one block of notebook cells"
+    return blocks[0]
+
+
+def _teaching_off_cells() -> list[list[str]]:
+    """The example's notebook cells: each starts at a `# %%` marker line (not part of the cell)."""
+    cells: list[list[str]] = []
+    for line in _teaching_off_example().splitlines():
+        if line.startswith("# %%"):
+            cells.append([])
+        elif cells:
+            cells[-1].append(line)
+        else:
+            assert not line.strip(), "every line of the example belongs to a `# %%` cell"
+    return [[line for line in cell if line.strip()] for cell in cells]
+
+
+def _displays_or_saves(code: str) -> bool:
+    import ast
+
+    tree = ast.parse(code)
+    bare_expressions = [node for node in tree.body if isinstance(node, ast.Expr)]
+    return bool(bare_expressions) or ".save(" in code or "display(" in code
+
+
+def test_teaching_off_example_has_building_blocks_and_one_rendering_last_cell() -> None:
+    cells = _teaching_off_cells()
+    assert len(cells) >= 2, "at least one building-block cell and the last cell"
+    *blocks, last = cells
+    for block in blocks:
+        code = "\n".join(block)
+        assert "alt.Chart(" in code or "transform" in code, code  # it builds part of the chart
+        assert not _displays_or_saves(code), "a building-block cell never displays or saves"
+        assert not re.match(r"# Step \d+/14: ", block[0]), "only the last cell names the step"
+    assert re.match(r"# Step \d+/14: ", last[0]), "the last cell's first line names the step"
+    assert last[-1] == "chart", "the last cell ends by displaying the chart"
+    code = "\n".join(last)
+    assert 'mkdir(exist_ok=True)' in code and "chart.save(" in code and "scale_factor=1" in code
+    assert "png_width" in code and "900" in code
+    assert "renderers.enable" not in _teaching_off_example()
+    assert sum("chart.save(" in "\n".join(cell) for cell in cells) == 1
+
+
+def test_teaching_off_example_runs_and_fits_the_width_budget(tmp_path, monkeypatch) -> None:
+    import altair as alt
+    import pandas as pd
+
+    monkeypatch.chdir(tmp_path)
+    df = pd.DataFrame(
+        {"category": ["east", "east", "west"], "level": ["low", "mid", "low"], "value": [12.0, 18.0, 9.0]}
+    )
+    namespace = {"alt": alt, "df": df}
+    for cell in _teaching_off_cells():  # run the cells in notebook order
+        exec("\n".join(cell), namespace)  # noqa: S102
+    png = tmp_path / "chart_checks" / "step-07.png"
+    assert png.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+    assert namespace["png_width"] == int.from_bytes(png.read_bytes()[16:20], "big")
+    assert 0 < namespace["png_width"] <= 900
+
+
+def _teaching_off_rule_bullets() -> list[str]:
+    section = _section(_text("SKILL.md"), "### Chart cells by teaching mode")
+    off = section.split("- **Teaching off:", 1)[1].split("\n- **Both modes:**", 1)[0]
+    return [line.strip() for line in off.splitlines() if line.startswith("  - ")]
+
+
+def test_teaching_off_rules_building_blocks_edit_in_place_only_last_cell_renders() -> None:
+    bullets = _teaching_off_rule_bullets()
+    heads = [re.match(r"- \*\*(.+?)\*\*", bullet).group(1) for bullet in bullets[:4]]
+    assert heads == ["Building-block cells.", "Edit in place.", "Only the last cell renders.", "Re-run, never stack."]
+    building, in_place, last, rerun = bullets[:4]
+    assert "**never displays a chart and never saves anything**" in building
+    assert "Never delete it and insert a new one" in in_place and "never add a new version of it below" in in_place
+    assert "**displays**" in last and "**PNG self-check save**" in last and "width check" in last
+    assert "`# Step 6/14: colour`" in last and "Never put the PNG save in another cell" in last
+    assert "re-run the building-block cells you edited, then re-run the last cell" in rerun
+    assert "**Never stack rendered versions**" in rerun
+    joined = " ".join(bullets)
+    assert "must not display or save a chart" in joined and "never in a new chart cell" in joined
+    assert "defined once, in a building-block cell, and `add_params` goes on its owner sub-chart only" in joined
+    for name in FILES:
+        text = _text(name)
+        for old in ("Never split the chart", "exactly one chart cell", "whole chart definition", "the one chart cell"):
+            assert old not in text, (name, old)
+    finish_off = _text("SKILL.md").split("## Finish", 1)[1].split("**Teaching off:**", 1)[1].split("\n\n", 2)[1]
+    assert "`# Final chart` in place" in finish_off and "Do not add a new chart cell" in finish_off
+    assert "then the last cell" in finish_off
+
+
+def test_teaching_on_is_unchanged() -> None:
+    section = _section(_text("SKILL.md"), "### Chart cells by teaching mode")
+    assert (
+        "- **Teaching on: one new chart cell per step.** Each step that changes the chart ends its section with a "
+        "**new** code cell that displays the chart as it stands after that step (e.g. `chart` as the cell's last "
+        "line). Earlier chart cells stay as they are, so scrolling up shows how the chart grew."
+    ) in section
+    assert "Teaching on: a **new** chart cell per step." in _text("SKILL.md")
+    assert "teaching on: a new chart cell per step;" in _text("best-practices.md")
+
+
+def test_width_budget_applies_to_both_modes_and_is_checked_in_pixels() -> None:
+    skill = _text("SKILL.md")
+    budget = _section(skill, "#### Width budget")
+    assert "900 px" in budget and "legend" in budget.lower() and "autosize" in budget
+    assert "[16:20]" in budget and "scale factor" in budget
+    assert "(#width-budget)" in _section(skill, "#### PNG checks")
+    assert skill.count("(#width-budget)") >= 3
+
+
+def test_step_placeholders_are_written_step_n_of_14() -> None:
+    skill = _text("SKILL.md")
+    assert "step <n>" not in skill and "step n>" not in skill and "`## Step n`" not in skill
+    assert "`Code: notebook, Step <n>/14`" in skill
+
+
+def _mid_switch_on_to_off() -> str:
+    paragraph = next(line for line in _text("SKILL.md").splitlines() if line.startswith("**Mid-switch:**"))
+    return paragraph.split("on → off:", 1)[1]
+
+
+def test_switch_to_teaching_off_keeps_earlier_chart_cells_as_the_only_exception() -> None:
+    on_to_off = _mid_switch_on_to_off()
+    assert "chart cells written before the switch stay as they are" in on_to_off
+    assert "only that last cell displays or saves a chart" in on_to_off
+    assert "keep what is already in the notebook" not in on_to_off
+    # Every statement of the "cells above it" rule carries the switch exception, in each file that has one.
+    stated = 0
+    for name in FILES:
+        for line in _text(name).splitlines():
+            lowered = line.lower()
+            if "above it" in lowered and ("must not display or save" in lowered or "do not display or save" in lowered):
+                stated += 1
+                assert "written before a switch from teaching on" in line, (name, line)
+            if name == "best-practices.md" and "the only cell that renders" in lowered:
+                stated += 1
+                assert "written before a switch from teaching on" in line, (name, line)
+    assert stated == 3
+
+
+def test_correctness_rules_cite_step_n_of_14() -> None:
+    text = _text("best-practices.md")
+    correctness = text.split("## Correctness rules (not best practices)", 1)[1].split("\n## ", 1)[0]
+    bullets = [line for line in correctness.splitlines() if line.startswith("- **")]
+    assert len(bullets) >= 4
+    for bullet in bullets:
+        assert re.match(r"- \*\*Step \d+/14, ", bullet), bullet
+
+
+def test_width_budget_says_900_px_is_a_heuristic() -> None:
+    budget = _section(_text("SKILL.md"), "#### Width budget")
+    first = budget.strip().splitlines()[0]
+    assert "about 900 px wide (a heuristic: padding and screen width vary)" in first
+
+
+def _linked_views_example() -> str:
+    blocks = re.findall(r"```python chart\n(.*?)```", _text("SKILL.md"), re.DOTALL)
+    matches = [block for block in blocks if "# Linked views:" in block]
+    assert len(matches) == 1
+    return matches[0]
+
+
+def _demo_df():
+    import pandas as pd
+
+    return pd.DataFrame(
+        {
+            "category": ["east", "west", "north", "east"],
+            "group": ["a", "b", "a", "b"],
+            "level": [1, 2, 3, 1],
+            "value": [12.0, 9.0, 4.0, 7.0],
+            "n": [3, 5, 2, 4],
+        }
+    )
+
+
+def test_composed_example_owns_each_named_selection_once_and_emits_no_user_warning() -> None:
+    import warnings
+
+    import altair as alt
+
+    code = _linked_views_example()
+    assert 'alt.selection_interval(encodings=["x"], name="brush")' in code
+    assert code.count(".add_params(brush)") == 1
+    namespace = {"alt": alt, "df": _demo_df()}
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")  # any UserWarning (e.g. altair#3891 deduplication) fails the test
+        exec(code, namespace)  # noqa: S102
+        for name in ("layered", "side", "linked"):
+            namespace[name].to_dict()
+
+
+def test_selection_on_a_composition_warns_so_the_rule_is_needed() -> None:
+    import altair as alt
+    import pytest
+
+    df = _demo_df()
+    brush = alt.selection_interval(encodings=["x"], name="brush")
+    points = alt.Chart(df).mark_point().encode(x="value:Q", y="n:Q")
+    bars = alt.Chart(df).mark_bar().encode(x="sum(value):Q", y="category:N").transform_filter(brush)
+    with pytest.warns(UserWarning, match="deduplicated selection parameter"):
+        (points | bars).add_params(brush).to_dict()
+
+
+def test_every_selection_in_the_skill_has_an_explicit_name_and_the_rule_forbids_silencing() -> None:
+    skill = _text("SKILL.md")
+    for name in FILES:
+        for call in re.findall(r"alt\.selection_(?:point|interval)\((.*?)\)\n", _text(name)):
+            assert "name=" in call, (name, call)
+    rule = next(line for line in skill.splitlines() if line.startswith("- **One selection, one owner.**"))
+    assert "explicit distinct `name=`" in rule and "only to the one subchart that owns it" in rule
+    assert "never on every layer or concat member" in rule and "never silence that warning" in rule
+    for name in FILES:
+        assert "filterwarnings" not in _text(name) and "simplefilter" not in _text(name), name
