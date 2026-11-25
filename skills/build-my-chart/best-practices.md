@@ -1,6 +1,6 @@
 # build-my-chart: best practices
 
-Rules for step cards and notebook markdown cells. The agent explains each as **rule → why → strength → sources** (at most two cited sources per explanation; never tag or rule IDs in user-facing text). **Sources** are only author, year, work, and link from the **Source** column below—never the skill-step label or this file. The exhaustive source list is in [`docs/build-my-chart-teaching/sources.md`](../../docs/build-my-chart-teaching/sources.md).
+Rules for step cards and notebook markdown cells. The agent explains each as **rule → why → strength → sources** (at most two cited sources per explanation; never tag or rule IDs in user-facing text). **Sources** are only author, year, work, and link from the **Source** column below—never the skill-step label or this file. Copy from the **Source** column below; this file is self-contained.
 
 **Strength** (what the agent says about how classic or debated the rule is):
 
@@ -16,7 +16,7 @@ Rules for step cards and notebook markdown cells. The agent explains each as **r
 
 Pushback when the user goes against the rule: **Classic** or **Well supported** → one follow-up question naming a source; **Single source** → mention once, no follow-up; **Taste** and **Not a best practice** → none.
 
-| Skill step (internal, never cite) | Rule | Why (plain words) | Strength | Source (≤2 for cards; full list in sources.md) |
+| Skill step (internal, never cite) | Rule | Why (plain words) | Strength | Source (≤2 for cards) |
 | --- | --- | --- | --- | --- |
 | 0. Intent | Say what data is shown, why (the task), and how it is encoded, before building. | A chart answers a question; without the question you cannot tell a good encoding from a bad one. | Single source (one author's framework) | Munzner 2014, *Visualization Analysis and Design*, ch. 1–3, [book site](https://www.cs.ubc.ca/~tmm/vadbook/); Munzner 2009, IEEE TVCG, [doi:10.1109/TVCG.2009.111](https://doi.org/10.1109/TVCG.2009.111) |
 | 1. Data | Pass the chart data at the grain you plot; mind Altair’s default 5,000-row in-spec limit. | Altair embeds data in the spec; oversized tables need aggregation or VegaFusion. | Not a best practice (library docs) | Altair user guide, [Large datasets](https://altair-viz.github.io/user_guide/large_datasets.html) |
@@ -51,6 +51,6 @@ Pushback when the user goes against the rule: **Classic** or **Well supported** 
 
 **Working rules (not best practices):** candidate-column table; cleaning is a question first; verify interaction claims by rendering; hand-off after grilling (`grill-my-chart` SKILL.md); worked measure example; save notebook before claiming a step done. See `SKILL.md` Rules and data preparation.
 
-**Teaching concepts (not chart best practices):** layered grammar (Wilkinson; Wickham 2010) and Vega-Lite/Altair as implementation (Satyanarayan et al. 2017) — see `SKILL.md` Grammar of Graphics and `sources.md` rows 33–34.
+**Teaching concepts (not chart best practices):** layered grammar (Wilkinson; Wickham 2010) and Vega-Lite/Altair as implementation (Satyanarayan et al. 2017); see `SKILL.md` Grammar of Graphics.
 
 The filtered-population Altair demo for the **11. Wiring** rows above (recompute, scales across filter states, small *n*, class breaks, minimum *n* for refitting) is in [`SKILL.md`](SKILL.md) step **11. Wiring the views**, in the *Filtered population* chart snippet.

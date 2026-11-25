@@ -10,7 +10,7 @@ Help the user build a chart step by step, and learn the grammar of graphics whil
 
 You are a guide. For every choice that changes the chart, the data, or how the code runs, **recommend one option, give the reason in one line, name alternatives, and ask**. The user decides; you own readable, efficient code. Never write the whole chart in one go.
 
-This skill targets **Altair 6.3**. References: [Altair user guide](https://altair-viz.github.io/user_guide/data.html), [Vega-Lite docs](https://vega.github.io/vega-lite/docs/), sourced rules in [`best-practices.md`](best-practices.md), and the maintainer appendix [`docs/build-my-chart-teaching/sources.md`](../../docs/build-my-chart-teaching/sources.md).
+This skill targets **Altair 6.3**. References: Altair user guide,[^1] Vega-Lite docs,[^2] and sourced rules in [`best-practices.md`](best-practices.md).
 
 ## When to use
 
@@ -28,8 +28,8 @@ Not for judging a finished chart. If a chart-critique skill is installed, sugges
 - **Read the data yourself.** Never ask the user to describe the data. Ask which dataset and which columns, then inspect it.
 - **Recommend, then ask.** For every choice that changes the chart, the data, or how the code runs (dataframe library, caching, where a transform lives, cleaning rules, teaching mode), recommend one option, give the reason in one line, name the alternatives, and ask. Do not decide for the user. **No code before the answer:** in **data prep** and grammar steps alike, do not write cells that depend on a choice until the user answers—including **`import pandas` / `import polars`**, profiling loads, cache reads/writes, or cleaning transforms. Data prep **always** asks the **dataframe library** before any profiling code. **Exceptions (you just do):** variable names, how code is split into cells, formatting, comment wording **after** the library is chosen.
   - Card shape: `I recommend <option>, because <one-line reason>. Other options: <a>, <b>. Which do you want?`
-- **Best practice explanations.** Every best practice in the card and notebook uses: **rule** (one sentence) → **why** (plain words) → **strength** (how classic or debated, and whether it depends on chart type or task; use the strength words in [`best-practices.md`](best-practices.md)) → a final **`Sources:`** line (at most two **external** works copied from the **Source** column only). Never bury a citation only inside **Strength**. Copy authors, years, titles, and links **verbatim** from [`best-practices.md`](best-practices.md)—never recall DOIs from memory (omit a DOI if you cannot copy it from that file). Map topics to the right row (e.g. bar-end sample *n* → Wainer 2007 / Correll & Heer 2017; overlap stacks → row 6; direct text on marks → Tufte 1983 / Wilke 2019 row 12—not Cleveland & McGill for *n* labels). Never cite `best-practices.md`, `SKILL.md`, `sources.md`, or the skill-step label as a source. The two-source cap covers **all** commentary on that point—no extra “Caveat” paragraphs with additional citations. Never show tag, rule number, or rule ID. Do not cite evident-charts prominently.
-- **Fractions and shares.** When you report a percent or share, state **numerator and denominator** in words (e.g. “12% = 1,200 rows with a tag / 10,000 rows in the table after filters”), not only the percent. Do not call a share “overall”, “France-wide”, or similar unless that **exact** row set is the denominator. Reference lines and baselines must be **labelled** on the chart or defined in the subtitle, with the same honest denominator.
+- **Best practice explanations.** Every best practice in the card and notebook uses: **rule** (one sentence) → **why** (plain words) → **strength** (how classic or debated, and whether it depends on chart type or task; use the strength words in [`best-practices.md`](best-practices.md)) → a final **`Sources:`** line (at most two **external** works copied from the **Source** column only). Never bury a citation only inside **Strength**. Copy authors, years, titles, and links **verbatim** from [`best-practices.md`](best-practices.md)—never recall DOIs from memory (omit a DOI if you cannot copy it from that file). Map topics to the right row (e.g. bar-end sample *n* → Wainer 2007 / Correll & Heer 2017; overlap stacks → row 6; direct text on marks → Tufte 1983 / Wilke 2019 row 12—not Cleveland & McGill for *n* labels). Never cite `best-practices.md`, `SKILL.md`, or the skill-step label as a source. The two-source cap covers **all** commentary on that point—no extra “Caveat” paragraphs with additional citations. Never show tag, rule number, or rule ID. Do not cite evident-charts prominently.
+- **Fractions and shares.** When you report a percent or share, state **numerator and denominator** in words (e.g. “12% = 1,200 rows with a tag / 10,000 rows in the table after filters”), not only the percent. Do not call a share “overall”, “country-wide”, or similar unless that **exact** row set is the denominator. Reference lines and baselines must be **labelled** on the chart or defined in the subtitle, with the same honest denominator.
 - **Do not re-ask settled choices.** If the user’s opening message already fixed explore vs communicate, audience, comparison, or teaching on/off, record it in Step 0 and do **not** ask again at 0c or later. Step 0 questions 2–4 and Step 13 still use **recommend, then ask** when not already answered.
 - **First render keeps approved layers.** On the first chart render (usually after step 5 or when scales land at step 8), include every encoding the user already chose (bar labels, reference lines, tooltips, …). Do not defer them to a later step without saying so on the card.
 - **Adapt questions to the intent** from step 0: a chart to explore asks different questions than a chart to communicate one point.
@@ -42,7 +42,7 @@ Not for judging a finished chart. If a chart-critique skill is installed, sugges
 - **Run the notebook.** After adding a step’s cells, **execute them in the notebook kernel** with working directory = the notebook’s folder (same as JupyterLab default). Numbers you tell the user must come from that run, not from a separate shell one-liner. Do not call a step done until the new cells run without error. Prefer self-contained cells (pandas/polars + Altair + paths the user chose); avoid `import` from repo `scripts/` unless the setup cell ran and the user opted in.
 - **Count lines before run.** Before save or execute, count **non-blank** lines in each new code cell; if **>40**, split it before run. Profiling uses **one column per cell** (no `UNION ALL` across tag fields). Put **`display(...)` / `concat` / print** in its own cell when the compute cell would cross 40 lines.
 - **Evidence before story claims.** Never say a filter or bucket “does not change the story” (or similar) unless the notebook shows **before/after row counts** or a **before/after view** from the current kernel run for the encoding that matters.
-- **Best-practice sources only from the table.** Card and notebook **sources** come from the **Source** column in [`best-practices.md`](best-practices.md) only—never “step 11 small n in this skill”, `SKILL.md`, `sources.md`, or the internal step label.
+- **Best-practice sources only from the table.** Card and notebook **sources** come from the **Source** column in [`best-practices.md`](best-practices.md) only—never “step 11 small n in this skill”, `SKILL.md`, or the internal step label.
 - **No interaction by default.** After the chart is **static** (marks, encodings, scales—no `selection_*`, no bound `alt.param`, no `transform_filter` driven by a param), run [Phase 1 — Static to interactive](#phase-1--static-to-interactive) before any step 11 interaction code. Do not wire brushing, clicking, or dropdowns until the user answers that phase.
 - **Step 13 sources match the claim.** Each **States checked** row gets strength and a **`Sources:`** line only when they support **that specific** misread risk. If nothing in [`best-practices.md`](best-practices.md) applies, write **no source**—do not attach Tufte lie factor, Huff, or other unrelated citations.
 - **Plotted numbers are verbatim.** Before step 13 or [Phase 2](#phase-2--taking-a-step-back) chat, print a compact summary table of the final plotted dataframe (`df_chart` or equivalent) in the notebook. Copy every count, *n*, and share in step 13 and Phase 2 from that printed output only—never estimate or recall numbers from earlier unfiltered tables.
@@ -127,8 +127,8 @@ Run this **dialogue phase** after intent (step 0), Altair version (step 0b), and
 **Typical sequence (adapt to the dataset):**
 
 0. **Dataframe library (before profiling)** — Recommend **pandas** for Altair (types infer cleanly); name **polars** when preparation on a large file dominates. Ask and wait. **No profiling code** until the user answers (no `import pandas`, no `import polars`, no reads of the table for fill rates).
-1. **Analysis scope (label the frame)** — If the chart is **France** (or any country slice), apply the **strict** filter **before** profiling fill rates or value counts—e.g. non-empty `countries_tags` and exact `en:france` in the tag list ([`DATA.md`](../../DATA.md)). Build **`df_work`**, print **rows before / after**, and **label every table** with that slice (“France strict: *n* rows”). Do not profile the full OFF export while calling it France. **One job per cell:** filter-only cell; separate cell if you assign `df_work`.
-2. **Starting table & candidate columns** — Which path or variable is the source of truth on **`df_work`**? **Candidate-column profiling (required):** for each column that could encode a **category** (e.g. `pnns_groups_2`, tag fields), show (a) **fill rate** on `df_work` and (b) **distinct values** with counts and shares, flagging **placeholders** (`unknown`, `en:unknown`, `(null)`, empty, etc.). Surface the dominant placeholders in chat and **recommend then ask**: drop, keep, or remap to a bucket—show **rows removed** if the user drops. Never skip value counts for category columns you might encode. **Structure:** **cell A** `import pandas as pd` only; **cell B** helpers only; **cells C…** one **`column_fill_profile` + `column_value_profile` call pair** per candidate column (two lines or two adjacent one-line cells); **display cell** concatenates `profile_rows` / `value_rows` only. No DuckDB `UNION ALL` across columns.
+1. **Analysis scope (label the frame)** — If the chart is a **subset** of the loaded table (a country, period, category, or any other slice), apply that **strict** filter **before** profiling fill rates or value counts. Use the columns and values that actually define the slice, not a looser proxy. Build **`df_work`**, print **rows before / after**, and **label every table** with that slice (name the slice and the row count). Do not profile the unfiltered table while calling it the slice. **One job per cell:** filter-only cell; separate cell if you assign `df_work`.
+2. **Starting table & candidate columns** — Which path or variable is the source of truth on **`df_work`**? **Candidate-column profiling (required):** for each column that could encode a **category** (e.g. a category or tag field), show (a) **fill rate** on `df_work` and (b) **distinct values** with counts and shares, flagging **placeholders** (`unknown`, `en:unknown`, `(null)`, empty, etc.). Surface the dominant placeholders in chat and **recommend then ask**: drop, keep, or remap to a bucket—show **rows removed** if the user drops. Never skip value counts for category columns you might encode. **Structure:** **cell A** `import pandas as pd` only; **cell B** helpers only; **cells C…** one **`column_fill_profile` + `column_value_profile` call pair** per candidate column (two lines or two adjacent one-line cells); **display cell** concatenates `profile_rows` / `value_rows` only. No DuckDB `UNION ALL` across columns.
 
 Layout (markdown in the notebook):
 
@@ -136,10 +136,10 @@ Layout (markdown in the notebook):
 ## Data prep: scope + candidate columns
 Cell 1 — import pandas as pd (line 1 only)
 Cell 2 — column_fill_profile + column_value_profile helpers
-Cell 3 — France strict filter: n_before, n_after (one job)
+Cell 3 — slice filter: n_before, n_after (one job)
 Cell 4 — df_work = ... if not done in cell 3
-Cell 5 — profile pnns_groups_2 only (fill + value tables)
-Cell 6 — profile labels_tags only
+Cell 5 — profile the first candidate column only (fill + value tables)
+Cell 6 — profile the next candidate column only
 Cell 7 — display concat(profile_rows), concat(value_rows)
 ```
 
@@ -181,19 +181,19 @@ def drop_nulls_and_placeholders(frame: pd.DataFrame, column: str) -> pd.DataFram
 
 df_work = pd.DataFrame(
     {
-        "pnns_groups_2": ["Cheese", "unknown", "unknown", "", "Fruit"],
-        "labels_tags": ["en:organic", "", "en:organic", "x", ""],
+        "category": ["Cheese", "unknown", "unknown", "", "Fruit"],
+        "tags": ["organic", "", "organic", "x", ""],
     }
 )
-profile_rows = [column_fill_profile(df_work, "pnns_groups_2")]
-value_rows = [column_value_profile(df_work, "pnns_groups_2")]
+profile_rows = [column_fill_profile(df_work, "category")]
+value_rows = [column_value_profile(df_work, "category")]
 ```
 
 Per-column cells in the notebook (kernel has helpers and lists):
 
 ```text
-profile_rows.append(column_fill_profile(df_work, "labels_tags"))
-value_rows.append(column_value_profile(df_work, "labels_tags"))
+profile_rows.append(column_fill_profile(df_work, "tags"))
+value_rows.append(column_value_profile(df_work, "tags"))
 ```
 
 After value tables exist for a category column, **recommend then ask** what to do with flagged placeholders; on approval, use **`drop_nulls_and_placeholders`** in a **new** cell (same mask as profiling) before `groupby`, cache writes, or plotting so zero null/placeholder rows leak into aggregates.
@@ -330,7 +330,7 @@ Prefer chart code that only needs the user’s data paths and the dataframe libr
 
 Each section starts with a markdown cell from the template for the current mode. Then **one or more code cells** add **only this step's layer change**:
 
-- **One job per cell:** imports alone; helpers alone; filter with counts alone; assign `df_work` alone; one profiling column alone; one cache write alone—never `import` + helper, or France filter + build frame, in one cell.
+- **One job per cell:** imports alone; helpers alone; filter with counts alone; assign `df_work` alone; one profiling column alone; one cache write alone—never `import` + helper, or slice filter + build frame, in one cell.
 - **Cell ids:** every code and markdown cell needs an `id` (nbformat 5). If Jupyter warns `MissingIDFieldWarning`, assign `id` (e.g. eight hex chars from `uuid.uuid4().hex[:8]`) on **every** cell before the step is done.
 - **Never** two grammar steps in one cell.
 - **Never** combine filter, aggregate, and chart build in one cell when they belong to separate turns—split them.
@@ -746,4 +746,6 @@ If the user comes back with changes, resume at the step the change belongs to.
 
 - [`best-practices.md`](best-practices.md): rules with strength and primary sources (≤2 per card).
 - [`examples.md`](examples.md): worked walk-throughs and filled notebook templates.
-- [`docs/build-my-chart-teaching/sources.md`](../../docs/build-my-chart-teaching/sources.md): exhaustive source table for maintainers.
+
+[^1]: [Altair user guide](https://altair-viz.github.io/user_guide/data.html)
+[^2]: [Vega-Lite docs](https://vega.github.io/vega-lite/docs/)
