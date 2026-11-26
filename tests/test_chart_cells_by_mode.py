@@ -413,20 +413,25 @@ def test_checks_only_in_the_last_cell_in_all_three_files() -> None:
     assert "never adds a check cell with its own selection, chart or `.save()`" in examples and "`value=`" in examples
 
 
-def test_last_cell_from_the_first_chart_and_every_step_re_renders_even_on_defaults() -> None:
-    """P2 2: the last cell exists from the first chart step and re-renders at every step; nothing is batched."""
-    bullets = _teaching_off_rule_bullets()
-    last = next(bullet for bullet in bullets if bullet.startswith("- **Only the last cell renders.**"))
-    assert "never later; this is not optional, even when the user says \"go with your defaults\"" in last
-    every = next(bullet for bullet in bullets if bullet.startswith("- **Every step re-renders, even on defaults.**"))
-    assert "it never means batching steps" in every and "steps 13 and 14 too" in every
-    assert "re-runs the edited blocks and then the last cell" in every and "`# Step <n>/14: <title>`" in every
-    assert "No step may be skipped silently, merged with another step, or batched into Finish" in every
-    finish_off = _text("SKILL.md").split("## Finish", 1)[1].split("**Teaching off:**", 1)[1].split("\n\n", 2)[1]
-    assert "Finish never catches up on steps" in finish_off
-    assert "even on \"go with your defaults\", never batched into Finish" in _text("best-practices.md")
-    examples = _text("examples.md")
-    assert "still run one at a time" in examples and "None is batched into Finish" in examples
+def test_step_cycle_is_read_at_every_step_and_never_batched() -> None:
+    """P2 rounds 1 to 3: one step = one cycle (write, render, open the PNG), linked where the agent reads each step."""
+    skill = _text("SKILL.md")
+    cycle = _section(skill, "### Step cycle")
+    for part in ("1. **Write this step only.**", "2. **Render.**", "3. **Open the PNG.**", "4. **Next step.**"):
+        assert part in cycle, part
+    assert "Never batch several steps' notes into one cell, or several steps' code into one edit" in cycle
+    assert "A skipped step still re-runs the last cell if anything in the chart changed" in cycle
+    assert "A view appears in the render at its own step 5" in cycle
+    for heading in ("## Step card", "## Fixed step order"):
+        assert "(#step-cycle)" in _section(skill, heading), heading
+    for bullet in ("- **One step per turn.**", "- **Every step re-renders, even on defaults.**"):
+        assert "(#step-cycle)" in next(line for line in skill.splitlines() if line.strip().startswith(bullet)), bullet
+    finish_off = skill.split("## Finish", 1)[1].split("**Teaching off:**", 1)[1].split("\n\n", 2)[1]
+    assert "(#step-cycle)" in finish_off and "Finish never catches up on steps" in finish_off
+    last = next(b for b in _teaching_off_rule_bullets() if b.startswith("- **Only the last cell renders.**"))
+    assert "this is not optional, even when the user says \"go with your defaults\"" in last
+    for name in ("best-practices.md", "examples.md"):
+        assert "(SKILL.md#step-cycle)" in _text(name), name
 
 
 def _python_blocks() -> list[tuple[str, str]]:
@@ -472,57 +477,48 @@ def test_layered_owner_example_runs_without_the_dedup_warning() -> None:
         _ = namespace["place_bars"] | second_owner  # Altair warns when it composes two owners
 
 
-def test_the_last_cell_is_appended_at_the_end_and_checked_in_all_three_files() -> None:
-    """Round 2 (a): the render cell is appended at the end, later cells go above it, and its position is checked."""
-    bullets = _teaching_off_rule_bullets()
-    keep = next(bullet for bullet in bullets if bullet.startswith("- **Keep it last.**"))
-    assert "Add the last cell at the **end** of the notebook, at an explicit position" in keep
-    assert "add it below the notebook's current last cell" in keep and "`add_above=False`" in keep
-    assert "insert it at the end index (the current cell count" in keep
-    assert "Never rely on a tool's default position" in keep
-    assert "Every cell added later (data prep, building blocks, step markdown) goes **above** it" in keep
-    assert "`add_above=True`" in keep
-    assert "read the notebook's cell list and check that it really is the last cell" in keep
-    assert "If any cell sits below it, move it to the end" in keep
-    skill = _text("SKILL.md")
-    assert "append it at the end of the notebook and insert every later cell above it (see **Keep it last**)" in skill
-    finish_off = skill.split("## Finish", 1)[1].split("**Teaching off:**", 1)[1].split("\n\n", 2)[1]
-    assert "check that it is still the notebook's last cell (see **Keep it last**)" in finish_off
-    practices = _text("best-practices.md")
-    assert "- Teaching off, the last cell is really last: append it at the end of the notebook" in practices
-    assert "never a tool's default position), insert every later cell above it" in practices
-    examples = _text("examples.md")
-    assert "The agent appends the last cell at the end of the notebook" in examples
-    assert "inserts every later cell above it, and checks that it is still the last cell" in examples
-    assert "check that it is still the notebook's last cell (move it to the end if not)" in examples
+def test_keep_it_last_is_stated_once_and_linked() -> None:
+    """Round 2 (a), round 3 dedup: the full rule lives in one SKILL.md bullet; the rest link to it."""
+    keep = next(b for b in _teaching_off_rule_bullets() if b.startswith("- **Keep it last.**"))
+    assert "insert the new cell below the current last cell by its id" in keep and "Tool names differ" in keep
+    assert "Never rely on a tool's default position" in keep and "goes **above** it" in keep
+    assert "check that it really is the last cell" in keep and "move it to the end" in keep
+    for name in FILES:
+        text = _text(name)
+        assert text.count("Never rely on a tool's default position") == (name == "SKILL.md"), name
+        assert "**Keep it last**" in text, name
 
 
-def test_every_view_goes_through_every_step_in_all_three_files() -> None:
-    """Round 2 (b): with several views, steps 5 to 11 run for each view, with a section or skip line each."""
+def test_every_view_goes_through_steps_5_to_11() -> None:
+    """Round 2 (b): with several views, steps 5 to 11 run per view; 12 to 14 once for the whole chart."""
+    order = _section(_text("SKILL.md"), "## Fixed step order")
+    assert "steps 5 to 11 run **once per view**" in order and "steps 12 to 14 then run once for the whole chart" in order
+    assert "**Every view goes through every one of steps 5 to 11**" in order
+    assert "steps 5–12" not in _text("SKILL.md")
+    assert "every view goes through every one of steps 5 to 11" in _text("best-practices.md")
+    steps = _section(_text("examples.md"), "### Step order with two views (steps 5 to 11)")
+    assert all(f"Step {n}/14 (view scatter)" in steps for n in range(5, 12))
+    assert "view bars appears at its own step 5" in steps
+
+
+def test_land_over_sea_map_layers_are_ordered_and_filtered() -> None:
+    """Round 3 regression: sea polygons are the bottom layer; land base and land values sit on top."""
+    import altair as alt
+    import pandas as pd
+
     skill = _text("SKILL.md")
-    order = _section(skill, "## Fixed step order")
-    assert "steps 5 to 11 run **once per view**, view by view in the order of the step 4 plan" in order
-    assert "steps 12 to 14 then run once for the whole chart" in order
-    assert "**Every view goes through every one of steps 5 to 11**, in order, even when the user says" in order
-    assert "`## Step <n>/14 (view <name>): <title>` section, or one `Step <n>/14 (view <name>) skipped: <reason>` line" in order
-    assert "`# Step <n>/14 (view <name>): <title>`" in order
-    assert "a new view appears at its own step 5, not first at the first static chart" in order
-    assert "never jump to the first static chart or step 12 while a view still has steps 5 to 11" in order
-    assert "steps 5–12" not in skill and "steps 5 to 12" not in skill
-    assert "`Step <n>/14 (view <name>) skipped: <reason>` when there are several views" in skill
-    assert skill.count("## Step <n>/14 (view <name>): <step>") == 2 and "<step> (view <name>)" not in skill
-    practices = _text("best-practices.md")
-    assert "- Several views: every view goes through every one of steps 5 to 11, in order" in practices
-    assert "`Step <n>/14 (view <name>) skipped: <reason>` line, even on \"go with your defaults\"" in practices
-    examples = _text("examples.md")
-    steps = _section(examples, "### Step order with two views (steps 5 to 11)")
-    assert "Every view goes through every one of steps 5 to 11, view by view" in steps
-    for n in range(5, 12):
-        assert f"Step {n}/14 (view scatter)" in steps, n
-    assert "`## Step 5/14 (view bars): mark` (the last cell now shows both views)" in steps
-    assert "It never jumps from `# Step 9/14 (view scatter)` to the first static chart" in steps
-    headings = re.findall(r"^## Step ([5-9]|1[01])/14(.*)$", examples, re.MULTILINE)
-    assert headings and all(rest.startswith(" (view ") for _, rest in headings), headings
+    rule = _section(skill, "##### Maps with land and sea layers")
+    assert "**bottom to top**" in rule and "Never put a sea layer above land" in rule
+    assert "never lower a layer's opacity" in rule
+    block = next(block for _, block in _python_blocks() if "land_and_sea" in block)
+    shapes = {"values": {"type": "FeatureCollection", "features": []}}
+    namespace = {"alt": alt, "pd": pd, "shapes": shapes, "sea_shapes": shapes}
+    exec(block, namespace)  # noqa: S102
+    layers = namespace["land_and_sea"].to_dict()["layer"]
+    assert [layer["mark"].get("fill") for layer in layers] == [None, "#e8e8e8", None]
+    assert "transform" not in layers[0] and layers[2]["transform"] == [{"filter": "isValid(datum.value)"}]
+    assert all("opacity" not in layer["mark"] for layer in layers)
+    assert "(SKILL.md#maps-with-land-and-sea-layers)" in _text("best-practices.md")
 
 
 def test_png_check_flags_an_encoding_that_does_not_show() -> None:

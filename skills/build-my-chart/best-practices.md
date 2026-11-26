@@ -64,10 +64,11 @@ Library behaviour and arithmetic: the chart is wrong, or the code breaks, if you
 - One selection, one owner: exactly one subchart, one layer in a layered view, has `add_params`; the others only reference it. Altair's "Automatically deduplicated selection parameter" warning means the rule was broken and must be fixed, never accepted or silenced.
 - Show the chart at every step. Teaching on: a new chart cell per step.
 - Teaching off: building-block cells that never display or save, edited in place, and one last cell, first line `# Step <n>/14: …`, the only cell that renders the current chart(s) and saves the PNG. Never stack rendered versions. Chart cells written before a switch from teaching on stay as they are.
-- Teaching off, the last cell is really last: append it at the end of the notebook (an explicit insert below the current last cell, never a tool's default position), insert every later cell above it, and check that it is the last cell before calling it that.
-- Teaching off, the last cell exists from the first step that draws a mark and re-renders at every step, even on "go with your defaults", never batched into Finish.
+- Teaching off, the last cell is really last: see **Keep it last** in [`SKILL.md`](SKILL.md#chart-cells-by-teaching-mode).
+- Every step, for every view, is one [step cycle](SKILL.md#step-cycle): write that step only, re-run the last cell with that step's first line, open the PNG, then the next step. Even on "go with your defaults", never batched, never caught up at Finish; a view appears in the render at its own step 5.
 - Teaching off, no cell except the last one ever saves, displays or renders a verification PNG; a check in another state changes the building blocks and re-runs the last cell, never a side chart.
-- Several views: every view goes through every one of steps 5 to 11, in order, each with its own `## Step <n>/14 (view <name>)` section or `Step <n>/14 (view <name>) skipped: <reason>` line, even on "go with your defaults"; steps 12 to 14 run once for the whole chart.
+- Several views: every view goes through every one of steps 5 to 11, in order; steps 12 to 14 run once for the whole chart.
+- Maps: land over sea, see [Maps with land and sea layers](SKILL.md#maps-with-land-and-sea-layers).
 - Interactive in the notebook, checked with a PNG saved via `chart.save`, kept within about 900 px wide; every encoding set so far shows in the PNG.
 - Hand-off after grilling (`grill-my-chart` SKILL.md); save the notebook before claiming a step done.
 
