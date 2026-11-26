@@ -218,7 +218,7 @@ def test_teaching_on_is_unchanged() -> None:
         "line). Earlier chart cells stay as they are, so scrolling up shows how the chart grew."
     ) in section
     assert "Teaching on: a **new** chart cell per step." in _text("SKILL.md")
-    assert "teaching on: a new chart cell per step;" in _text("best-practices.md")
+    assert "- Show the chart at every step. Teaching on: a new chart cell per step.\n" in _text("best-practices.md")
 
 
 def test_width_budget_applies_to_both_modes_and_is_checked_in_pixels() -> None:
@@ -470,3 +470,73 @@ def test_layered_owner_example_runs_without_the_dedup_warning() -> None:
     second_owner = namespace["level_bars"].add_params(namespace["place_pick"])
     with pytest.warns(UserWarning, match="Automatically deduplicated selection parameter"):
         _ = namespace["place_bars"] | second_owner  # Altair warns when it composes two owners
+
+
+def test_the_last_cell_is_appended_at_the_end_and_checked_in_all_three_files() -> None:
+    """Round 2 (a): the render cell is appended at the end, later cells go above it, and its position is checked."""
+    bullets = _teaching_off_rule_bullets()
+    keep = next(bullet for bullet in bullets if bullet.startswith("- **Keep it last.**"))
+    assert "Add the last cell at the **end** of the notebook, at an explicit position" in keep
+    assert "add it below the notebook's current last cell" in keep and "`add_above=False`" in keep
+    assert "insert it at the end index (the current cell count" in keep
+    assert "Never rely on a tool's default position" in keep
+    assert "Every cell added later (data prep, building blocks, step markdown) goes **above** it" in keep
+    assert "`add_above=True`" in keep
+    assert "read the notebook's cell list and check that it really is the last cell" in keep
+    assert "If any cell sits below it, move it to the end" in keep
+    skill = _text("SKILL.md")
+    assert "append it at the end of the notebook and insert every later cell above it (see **Keep it last**)" in skill
+    finish_off = skill.split("## Finish", 1)[1].split("**Teaching off:**", 1)[1].split("\n\n", 2)[1]
+    assert "check that it is still the notebook's last cell (see **Keep it last**)" in finish_off
+    practices = _text("best-practices.md")
+    assert "- Teaching off, the last cell is really last: append it at the end of the notebook" in practices
+    assert "never a tool's default position), insert every later cell above it" in practices
+    examples = _text("examples.md")
+    assert "The agent appends the last cell at the end of the notebook" in examples
+    assert "inserts every later cell above it, and checks that it is still the last cell" in examples
+    assert "check that it is still the notebook's last cell (move it to the end if not)" in examples
+
+
+def test_every_view_goes_through_every_step_in_all_three_files() -> None:
+    """Round 2 (b): with several views, steps 5 to 11 run for each view, with a section or skip line each."""
+    skill = _text("SKILL.md")
+    order = _section(skill, "## Fixed step order")
+    assert "steps 5 to 11 run **once per view**, view by view in the order of the step 4 plan" in order
+    assert "steps 12 to 14 then run once for the whole chart" in order
+    assert "**Every view goes through every one of steps 5 to 11**, in order, even when the user says" in order
+    assert "`## Step <n>/14 (view <name>): <title>` section, or one `Step <n>/14 (view <name>) skipped: <reason>` line" in order
+    assert "`# Step <n>/14 (view <name>): <title>`" in order
+    assert "a new view appears at its own step 5, not first at the first static chart" in order
+    assert "never jump to the first static chart or step 12 while a view still has steps 5 to 11" in order
+    assert "steps 5–12" not in skill and "steps 5 to 12" not in skill
+    assert "`Step <n>/14 (view <name>) skipped: <reason>` when there are several views" in skill
+    assert skill.count("## Step <n>/14 (view <name>): <step>") == 2 and "<step> (view <name>)" not in skill
+    practices = _text("best-practices.md")
+    assert "- Several views: every view goes through every one of steps 5 to 11, in order" in practices
+    assert "`Step <n>/14 (view <name>) skipped: <reason>` line, even on \"go with your defaults\"" in practices
+    examples = _text("examples.md")
+    steps = _section(examples, "### Step order with two views (steps 5 to 11)")
+    assert "Every view goes through every one of steps 5 to 11, view by view" in steps
+    for n in range(5, 12):
+        assert f"Step {n}/14 (view scatter)" in steps, n
+    assert "`## Step 5/14 (view bars): mark` (the last cell now shows both views)" in steps
+    assert "It never jumps from `# Step 9/14 (view scatter)` to the first static chart" in steps
+    headings = re.findall(r"^## Step ([5-9]|1[01])/14(.*)$", examples, re.MULTILINE)
+    assert headings and all(rest.startswith(" (view ") for _, rest in headings), headings
+
+
+def test_png_check_flags_an_encoding_that_does_not_show() -> None:
+    """Schroeder's nit: a colour set at step 6 must show in the PNG, so a mark-level fill override is caught."""
+    section = _section(_text("SKILL.md"), "#### PNG checks")
+    assert "- **Every encoding shows.**" in section and "colour from step 6 on, not first at step 11" in section
+    assert "a mark-level `fill` or `color`" in section and "beats the `color` encoding" in section
+    assert "every encoding set so far shows in the PNG" in _text("best-practices.md")
+
+
+def test_working_rules_are_bullets_that_link_skill_md() -> None:
+    """Patty's nit: the working rules are a bullet list with links, not one dense parenthetical."""
+    practices = _text("best-practices.md")
+    block = practices.split("**Working rules (not best practices).**", 1)[1].split("\n\n", 2)
+    assert "[`SKILL.md`](SKILL.md)" in block[0] and "(SKILL.md#chart-cells-by-teaching-mode)" in block[0]
+    bullets = block[1].splitlines()
+    assert len(bullets) >= 8 and all(line.startswith("- ") for line in bullets), bullets

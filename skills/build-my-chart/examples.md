@@ -27,7 +27,7 @@ Used for both walkthroughs below:
 Synthetic two-view session; view **scatter**.
 
 ```text
-## Step 6/14: Encodings (view scatter)
+## Step 6/14 (view scatter): Encodings
 **Grammar component:** Aesthetic mappings — channels
 **Best practice:** Put the most important comparison on position along a common scale. People read position on a shared axis more accurately than other channels. One of the oldest rules in dataviz, and it holds when the task is magnitude comparison. Cleveland & McGill 1984, [doi:10.1080/01621459.1984.10478080](https://doi.org/10.1080/01621459.1984.10478080); Mackinlay 1986, [doi:10.1145/22949.22950](https://doi.org/10.1145/22949.22950).
 **Your choice:** Compare `value` vs `n` with points; `category` on colour only.
@@ -104,7 +104,7 @@ Next: Step 8/14: Field details. Ready?
 
 **Teaching on:** steps 5, 6 and 7 each end their section with a **new** chart cell (the bars, then the colours, then the normalized stack), so scrolling up shows the chart at each step.
 
-**Teaching off:** building-block cells define the chart and never display or save; only the last cell of the notebook renders the current chart and does the PNG self-check. After Step 7/14 the two cells read (`# %%` marks where a cell starts):
+**Teaching off:** building-block cells define the chart and never display or save; only the last cell of the notebook renders the current chart and does the PNG self-check. The agent appends the last cell at the end of the notebook (below the notebook's current last cell, never at a tool's default position), inserts every later cell above it, and checks that it is still the last cell before calling it that. After Step 7/14 the two cells read (`# %%` marks where a cell starts):
 
 ```python chart
 # %% building block: bars (edited in place; never displays or saves)
@@ -142,6 +142,16 @@ To check a selection state at Step 14/14, the agent sets the selection's `value=
 - **View bars:** total `value` by `category` (sum).
 - **Link:** interval brush on x in the scatter filters the bar view.
 
+### Step order with two views (steps 5 to 11)
+
+Every view goes through every one of steps 5 to 11, view by view, even when the user says "go with your defaults". The notebook gets, in this order (teaching off: each section ends with a re-run of the last cell, first line `# Step <n>/14 (view <name>): <title>`):
+
+- `## Step 5/14 (view scatter): mark`, `## Step 6/14 (view scatter): encodings`, `Step 7/14 (view scatter) skipped: points do not stack`, `## Step 8/14 (view scatter): field details`, `## Step 9/14 (view scatter): scales and guides`, `Step 10/14 (view scatter) skipped: one panel`, `Step 11/14 (view scatter) skipped: not a map`.
+- `## Step 5/14 (view bars): mark` (the last cell now shows both views), then steps 6 to 11 for view bars, each as a section or a skip line.
+- Only then the first static chart, and `## Step 12/14: Wiring the views`, 13 and 14 once for the whole chart.
+
+It never jumps from `# Step 9/14 (view scatter)` to the first static chart while view bars still has steps without a section or skip line.
+
 ### Step card example (step 12, teaching on)
 
 ```text
@@ -162,4 +172,4 @@ If the user later adds a one-feature GeoJSON as `shapes`, step 11 uses the proje
 
 **Teaching on:** walk the final spec by grammar component (Fixed step order table), add a last chart cell with the final chart, recap decisions, optionally suggest chart-critique.
 
-**Teaching off:** the last cell already shows the final chart; edit its first line to `# Final chart` in place, re-run the building-block cells you changed and then the last cell (PNG and width check included), recap decisions, offer spec walk-through. Finish does not catch up on skipped steps: every step up to 14 already re-rendered the last cell.
+**Teaching off:** the last cell already shows the final chart; check that it is still the notebook's last cell (move it to the end if not), edit its first line to `# Final chart` in place, re-run the building-block cells you changed and then the last cell (PNG and width check included), recap decisions, offer spec walk-through. Finish does not catch up on skipped steps: every step up to 14 already re-rendered the last cell.
