@@ -3,6 +3,7 @@ name = "chart-skills"
 version = "0.1.0"
 description = "build-my-chart and grill-my-chart agent skills for Altair"
 readme = "README.md"
+license = "MIT"
 requires-python = ">=3.11,<3.14"
 dependencies = [
     "altair==6.3.0",
