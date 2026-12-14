@@ -7,7 +7,7 @@ Agent skills that teach **[Altair](https://altair-viz.github.io/)** chart **buil
 | [**build-my-chart**](skills/build-my-chart/) | Step-by-step Altair 6.3 walk-through with teaching mode |
 | [**grill-my-chart**](skills/grill-my-chart/) | Socratic critique: one question at a time, no spoilers |
 
-Developed for **[Compute! 2026](https://www.computecanada.ca/)** (*Open Data Visualization is Beautiful with Altair*). Slides and narrative live in the companion repository [**chart-skills-talk**](https://github.com/annemariet/chart-skills-talk). Hands-on exercises and eval harnesses are in [**chart-skills-lab**](https://github.com/annemariet/chart-skills-lab).
+Developed for **[Compute! Paris 2026](https://pretalx.com/compute-paris-2026/talk/RGZ7QL/)** (*Open Data Visualization is Beautiful with Altair*). Slides and narrative live in the companion repository [**chart-skills-talk**](https://github.com/annemariet/chart-skills-talk). Hands-on exercises and eval harnesses are in [**chart-skills-lab**](https://github.com/annemariet/chart-skills-lab).
 
 This repository (**[chart-skills](https://github.com/annemariet/chart-skills)**) is the canonical source for the skill text, install script, and regression tests.
 
@@ -42,7 +42,7 @@ uv run agentskills validate skills/grill-my-chart
 uv run pytest -W default -q
 ```
 
-**Success:** two lines `Valid skill: …`, then pytest reports all tests passed (one Playwright test may skip if the browser is not installed).
+**Success:** two lines `Valid skill: …`, then `61 passed, 1 skipped` (one Playwright test skips unless the browser is installed).
 
 In Cursor chat, invoke `@build-my-chart` or `@grill-my-chart` when project or user skills are wired.
 

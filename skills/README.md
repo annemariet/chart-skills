@@ -1,6 +1,6 @@
 # Agent skills (canonical source)
 
-Skill text is maintained in this repository for [Compute! 2026](https://www.computecanada.ca/) chart-skills materials; see the root [README](../README.md) for sibling repos.
+Skill text is maintained in this repository for [Compute! Paris 2026](https://pretalx.com/compute-paris-2026/talk/RGZ7QL/) chart-skills materials; see the root [README](../README.md) for sibling repos.
 
 | Skill | Role |
 | --- | --- |
