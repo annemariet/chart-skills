@@ -42,7 +42,7 @@ uv run agentskills validate skills/grill-my-chart
 uv run pytest -W default -q
 ```
 
-**Success:** two lines `Valid skill: …`, then `61 passed, 1 skipped` (one Playwright test skips unless the browser is installed).
+**Success:** two lines `Valid skill: …`, then pytest passes with no failures (one Playwright test skips unless the browser is installed).
 
 In Cursor chat, invoke `@build-my-chart` or `@grill-my-chart` when project or user skills are wired.
 
