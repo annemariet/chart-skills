@@ -61,6 +61,7 @@ def _fixture_namespace(df: pd.DataFrame, path: str) -> dict[str, Any]:
         "url": "https://example.com/synthetic.csv",
         "LEVEL_ORDER": LEVEL_ORDER,
         "shapes": shapes,
+        "sea_shapes": shapes,
         "pd": pd,
         "alt": alt,
     }

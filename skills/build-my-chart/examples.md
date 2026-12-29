@@ -27,7 +27,7 @@ Used for both walkthroughs below:
 Synthetic two-view session; view **scatter**.
 
 ```text
-## Step 6/14: Encodings (view scatter)
+## Step 6/14 (view scatter): Encodings
 **Grammar component:** Aesthetic mappings — channels
 **Best practice:** Put the most important comparison on position along a common scale. People read position on a shared axis more accurately than other channels. One of the oldest rules in dataviz, and it holds when the task is magnitude comparison. Cleveland & McGill 1984, [doi:10.1080/01621459.1984.10478080](https://doi.org/10.1080/01621459.1984.10478080); Mackinlay 1986, [doi:10.1145/22949.22950](https://doi.org/10.1145/22949.22950).
 **Your choice:** Compare `value` vs `n` with points; `category` on colour only.
@@ -104,7 +104,7 @@ Next: Step 8/14: Field details. Ready?
 
 **Teaching on:** steps 5, 6 and 7 each end their section with a **new** chart cell (the bars, then the colours, then the normalized stack), so scrolling up shows the chart at each step.
 
-**Teaching off:** building-block cells define the chart and never display or save; only the last cell of the notebook renders the current chart and does the PNG self-check. After Step 7/14 the two cells read (`# %%` marks where a cell starts):
+**Teaching off:** building-block cells define the chart and never display or save; only the last cell of the notebook renders the current chart and does the PNG self-check. It stays the notebook's last cell (see **Keep it last** in [`SKILL.md`](SKILL.md#chart-cells-by-teaching-mode)). After Step 7/14 the two cells read (`# %%` marks where a cell starts):
 
 ```python chart
 # %% building block: bars (edited in place; never displays or saves)
@@ -130,6 +130,10 @@ chart
 
 At Step 8/14 the agent adds the `level` sort to the `bars` cell in place, re-runs it, then edits the last cell's first line to `# Step 8/14: field details` and re-runs it. It does not add a second rendering cell or a new version of `bars`, does not move the save out of the last cell, and does not delete and re-insert cells. New building-block and data cells go above the last cell, and cells above it do not display or save a chart (except chart cells written before a switch from teaching on, which stay as they are). In both modes the rendered output is the interactive chart.
 
+If the user says "go with your defaults" after Step 7/14, Steps 8/14 to 14/14 still run one [step cycle](SKILL.md#step-cycle) each: the step's own section cell, its own code edit, a re-run of the last cell with its first line (`# Step 8/14: field details`, ..., `# Step 14/14: check`), then the agent opens that PNG. Seven steps give seven renders and seven opened PNGs; none is batched into Finish.
+
+To check a selection state at Step 14/14, the agent sets the selection's `value=` in its building-block cell (e.g. `pick = alt.selection_point(fields=["category"], name="pick", value=[{"category": "west"}])`), re-runs that cell and the last cell, looks at the PNG the last cell saved, then removes `value=` and re-runs both. It never adds a check cell with its own selection, chart or `.save()`, even one that does not display. The selection's `add_params` stays on its one owner (one layer in a layered view); if Altair prints "Automatically deduplicated selection parameter", the agent moves `add_params` back to the owner, never calls the warning intentional.
+
 ## Walkthrough B — two views, explore (linked brush)
 
 ### Views plan (step 4)
@@ -137,6 +141,16 @@ At Step 8/14 the agent adds the `level` sort to the `bars` cell in place, re-run
 - **View scatter:** `value` on x, `n` on y, points coloured by `category`.
 - **View bars:** total `value` by `category` (sum).
 - **Link:** interval brush on x in the scatter filters the bar view.
+
+### Step order with two views (steps 5 to 11)
+
+Every view goes through every one of steps 5 to 11, view by view, even when the user says "go with your defaults". Each item below is its own cell and its own [step cycle](SKILL.md#step-cycle) (teaching off: a re-run of the last cell with first line `# Step <n>/14 (view <name>): <title>`, then the agent opens the PNG):
+
+- `## Step 5/14 (view scatter): mark`, `## Step 6/14 (view scatter): encodings`, `Step 7/14 (view scatter) skipped: points do not stack`, `## Step 8/14 (view scatter): field details`, `## Step 9/14 (view scatter): scales and guides`, `Step 10/14 (view scatter) skipped: one panel`, `Step 11/14 (view scatter) skipped: not a map`.
+- `## Step 5/14 (view bars): mark`: the last cell now shows both views, so view bars appears at its own step 5. Then steps 6 to 11 for view bars, each as its own section or skip line and its own cycle.
+- Only then the first static chart, and `## Step 12/14: Wiring the views`, 13 and 14 once for the whole chart.
+
+It never jumps from `# Step 9/14 (view scatter)` to the first static chart while view bars still has steps without a section or skip line.
 
 ### Step card example (step 12, teaching on)
 
@@ -158,4 +172,4 @@ If the user later adds a one-feature GeoJSON as `shapes`, step 11 uses the proje
 
 **Teaching on:** walk the final spec by grammar component (Fixed step order table), add a last chart cell with the final chart, recap decisions, optionally suggest chart-critique.
 
-**Teaching off:** the last cell already shows the final chart; edit its first line to `# Final chart` in place, re-run it (PNG and width check included), recap decisions, offer spec walk-through.
+**Teaching off:** the last cell already shows the final chart; check that it is still the notebook's last cell (see **Keep it last**), edit its first line to `# Final chart` in place, re-run the building-block cells you changed and then the last cell (PNG and width check included), recap decisions, offer spec walk-through. Finish does not catch up on skipped steps: every step up to 14 already ran its step cycle.
