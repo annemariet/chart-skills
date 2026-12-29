@@ -1,6 +1,6 @@
 # Agent skills (canonical source)
 
-Provenance: copied verbatim from [`annemariet/compute-altair-talk`](https://github.com/annemariet/compute-altair-talk) at [`9e37f60`](https://github.com/annemariet/compute-altair-talk/commit/9e37f60dbcc022a9cf93789e2d48b253c509c572).
+Skill text is maintained in this repository for [Compute! Paris 2026](https://pretalx.com/compute-paris-2026/talk/RGZ7QL/) chart-skills materials; see the root [README](../README.md) for sibling repos.
 
 | Skill | Role |
 | --- | --- |
